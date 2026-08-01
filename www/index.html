@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guardian</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="bgGlow"></div>
+<div id="app">
+
+  <header id="topbar">
+    <div id="tierBadge">F</div>
+    <div id="tierInfo">
+      <div id="tierGem">—</div>
+      <div id="progressBar"><div id="progressFill"></div></div>
+      <div id="progressLabel"></div>
+    </div>
+    <div id="pointsWrap">
+      <div id="pointsNow">0</div>
+      <div class="pts-label">pts</div>
+    </div>
+    <button id="settingsBtn" aria-label="Settings">⚙</button>
+  </header>
+
+  <main>
+
+    <!-- DASHBOARD -->
+    <section id="tab-dashboard" class="tab-panel active">
+      <div id="countdownBox" class="countdown-box"></div>
+      <div id="streakRow">
+        <h2 class="section-title" id="todayLabel">Today</h2>
+        <div><span id="streakCount">0</span> <span style="font-size:11px;color:var(--text-faint)">day streak</span></div>
+      </div>
+      <div id="todayTaskList"></div>
+    </section>
+
+    <!-- ROUTINE (full week) -->
+    <section id="tab-routine" class="tab-panel">
+      <h2 class="section-title">Routine</h2>
+      <div class="subnav">
+        <button class="routine-subnav-btn active" data-routinesub="overall">Overall</button>
+        <button class="routine-subnav-btn" data-routinesub="uni">Uni</button>
+      </div>
+      <div id="routine-sub-overall" class="subpanel active">
+        <div id="routineWeek"></div>
+      </div>
+      <div id="routine-sub-uni" class="subpanel">
+        <div id="uniSchedule"></div>
+      </div>
+    </section>
+
+    <!-- RANK -->
+    <section id="tab-rank" class="tab-panel">
+      <h2 class="section-title">Rank Progression</h2>
+      <div id="tierList"></div>
+      <button id="newSemesterBtn">Start New Semester (−5 tiers)</button>
+
+      <h2 class="section-title">Semester History</h2>
+      <div id="semesterHistoryList"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="tab-settings" class="tab-panel">
+      <h2 class="section-title">Adjust Points</h2>
+      <div class="inline-add-form">
+        <input type="number" id="manualPointsInput" placeholder="Set points to..." min="0">
+        <button id="setPointsBtn">Set</button>
+      </div>
+
+      <h2 class="section-title">Notifications</h2>
+      <div id="notifRow">
+        <span id="notifStatus">Notifications: tap to enable</span>
+        <button id="enableNotifs">Enable</button>
+        <button id="testNotif">Test</button>
+      </div>
+
+      <h2 class="section-title">Semester Final Dates</h2>
+      <p class="backup-note">Used for the countdown on your dashboard. Currently: <span id="currentSemesterLabel"></span></p>
+      <form id="semesterForm" class="stack-form">
+        <input id="semName" placeholder="Semester name (e.g. Fall 2025)">
+        <div class="ex-form-row">
+          <input id="semStart" type="date">
+          <input id="semEnd" type="date">
+        </div>
+        <button type="submit">Save Semester Dates</button>
+      </form>
+      <button id="resetSemesterBtn" class="ghost-btn full-width">Reset to Default Dates</button>
+
+      <h2 class="section-title">GPA Target</h2>
+      <p class="backup-note">Used in consequence/motivation messages. Currently: <span id="currentGpaLabel"></span></p>
+      <div class="inline-add-form">
+        <input type="number" step="0.001" id="gpaTargetInput" placeholder="e.g. 3.538">
+        <button id="setGpaBtn">Set</button>
+      </div>
+
+      <h2 class="section-title">Backup & Restore</h2>
+      <p class="backup-note">Your data lives only on this device/URL. Export a backup before redeploying to a new link, or periodically as a safety copy.</p>
+      <div class="session-actions">
+        <button id="exportBackupBtn" class="primary-btn">Export Backup</button>
+        <label for="importBackupInput" class="ghost-btn" style="text-align:center; cursor:pointer;">Import Backup</label>
+        <input type="file" id="importBackupInput" accept="application/json" style="display:none;">
+      </div>
+
+      <h2 class="section-title">Reset</h2>
+      <button id="resetAllBtn" class="ghost-btn full-width" style="border-color:#4a1f1f; color:#e14b4b;">Erase All Data</button>
+
+      <h2 class="section-title">About</h2>
+      <p class="backup-note" id="aboutVersion">Guardian v1.5</p>
+      <button id="checkUpdateBtn" class="ghost-btn full-width">Check for Updates</button>
+    </section>
+
+    <!-- WEEKLY REPORT -->
+    <section id="tab-weekly" class="tab-panel">
+      <h2 class="section-title">Weekly Report</h2>
+      <div class="week-stats">
+        <div class="week-stat"><div class="num" id="weekDone">0</div><div class="lbl">Done</div></div>
+        <div class="week-stat"><div class="num" id="weekSkipped">0</div><div class="lbl">Skipped</div></div>
+        <div class="week-stat"><div class="num" id="weekPct">0%</div><div class="lbl">Rate</div></div>
+      </div>
+      <div id="weekVerdict"></div>
+
+      <h2 class="section-title">Weekly Log</h2>
+      <div id="weeklyHistoryLog"></div>
+    </section>
+
+    <!-- GRADES -->
+    <section id="tab-grades" class="tab-panel">
+      <h2 class="section-title">CGPA Tracker</h2>
+      <div class="week-stats">
+        <div class="week-stat"><div class="num" id="gpaProjected">0.00</div><div class="lbl">Projected</div></div>
+        <div class="week-stat"><div class="num" id="gpaConfirmed">—</div><div class="lbl">Confirmed</div></div>
+        <div class="week-stat"><div class="num" id="gpaCreditsGraded">0/0</div><div class="lbl">Credits Graded</div></div>
+      </div>
+      <p class="backup-note">Projected assumes target grade for anything not yet graded. Confirmed only counts courses with a real grade entered.</p>
+      <div id="courseList"></div>
+    </section>
+
+    <!-- WORKOUT -->
+    <section id="tab-workout" class="tab-panel">
+      <h2 class="section-title">Workout</h2>
+
+      <div class="subnav">
+        <button class="subnav-btn active" data-sub="sessions">Sessions</button>
+        <button class="subnav-btn" data-sub="history">History</button>
+        <button class="subnav-btn" data-sub="nutrition">Nutrition</button>
+        <button class="subnav-btn" data-sub="progress">Progress</button>
+        <button class="subnav-btn" data-sub="notes">Notes</button>
+        <button class="subnav-btn" data-sub="health">Health</button>
+      </div>
+
+      <!-- SESSIONS -->
+      <div id="sub-sessions" class="subpanel active">
+        <select id="sessionSelect" class="select-input"></select>
+        <div id="sessionMeta" class="session-meta-box"></div>
+        <div id="exerciseTableWrap"></div>
+        <div class="inline-add-form">
+          <input id="newExName" placeholder="Exercise name">
+          <input id="newExSets" type="number" placeholder="Sets" min="0" style="max-width:70px;">
+          <input id="newExReps" placeholder="Reps" style="max-width:80px;">
+          <button id="addExToSession">Add</button>
+        </div>
+        <div class="session-actions">
+          <button id="logSessionBtn" class="primary-btn">Log Workout</button>
+          <button id="clearSessionBtn" class="ghost-btn">Clear Ticks</button>
+        </div>
+      </div>
+
+      <!-- HISTORY -->
+      <div id="sub-history" class="subpanel">
+        <div id="workoutHistoryList"></div>
+        <button id="clearHistoryBtn" class="ghost-btn full-width">Clear History</button>
+
+        <h2 class="section-title">Cardio</h2>
+        <form id="cardioForm" class="ex-form-row" style="margin-bottom:14px;">
+          <select id="cardioActivity" class="select-input" style="margin-bottom:0;"></select>
+          <input type="number" id="cardioMinutes" placeholder="Minutes" min="1" style="max-width:90px;">
+          <button type="submit">Log</button>
+        </form>
+        <div id="cardioLogList"></div>
+      </div>
+
+      <!-- NUTRITION -->
+      <div id="sub-nutrition" class="subpanel">
+        <div id="macroBars"></div>
+        <div class="quick-foods" id="quickFoods"></div>
+        <form id="mealForm" class="stack-form">
+          <input id="mealName" placeholder="Meal / food name" required>
+          <div class="ex-form-row">
+            <input id="mealCalories" type="number" placeholder="Calories" min="0">
+            <input id="mealProtein" type="number" placeholder="Protein g" min="0">
+          </div>
+          <div class="ex-form-row">
+            <input id="mealCarbs" type="number" placeholder="Carbs g" min="0">
+            <input id="mealFat" type="number" placeholder="Fat g" min="0">
+          </div>
+          <button type="submit">Add Meal</button>
+        </form>
+        <div id="mealList"></div>
+
+        <h2 class="section-title">Weekly Calorie Intake</h2>
+        <canvas id="calorieChart" width="440" height="170"></canvas>
+
+        <details class="targets-details" style="margin-top:16px;">
+          <summary>Edit daily targets</summary>
+          <form id="targetsForm" class="ex-form-row" style="margin-top:10px; flex-wrap:wrap;">
+            <input id="targetCalories" type="number" placeholder="Calories">
+            <input id="targetProtein" type="number" placeholder="Protein g">
+            <input id="targetCarbs" type="number" placeholder="Carbs g">
+            <input id="targetFat" type="number" placeholder="Fat g">
+            <button type="submit" style="width:100%;">Save Targets</button>
+          </form>
+        </details>
+      </div>
+
+      <!-- PROGRESS -->
+      <div id="sub-progress" class="subpanel">
+        <div id="goalRingBox" class="goal-ring-box"></div>
+        <form id="progressForm" class="stack-form">
+          <div class="ex-form-row">
+            <input id="progressDate" type="date">
+            <input id="progressWeight" type="number" step="0.1" placeholder="Weight (kg)">
+          </div>
+          <div class="ex-form-row">
+            <input id="progressWaist" type="number" step="0.1" placeholder="Waist (cm)">
+            <input id="progressChest" type="number" step="0.1" placeholder="Chest (cm)">
+          </div>
+          <input id="progressNote" placeholder="Note (optional)">
+          <button type="submit">Save Check-in</button>
+        </form>
+        <details class="targets-details">
+          <summary>Set weight goal</summary>
+          <form id="goalForm" class="ex-form-row" style="margin-top:10px;">
+            <input id="goalWeight" type="number" step="0.1" placeholder="Goal weight (kg)">
+            <button type="submit">Save</button>
+          </form>
+        </details>
+        <canvas id="weightChart" width="440" height="180"></canvas>
+        <div id="progressList"></div>
+      </div>
+
+      <!-- NOTES -->
+      <div id="sub-notes" class="subpanel">
+        <form id="workoutForm" class="j-form">
+          <textarea id="workoutInput" placeholder="How did the session feel? Anything else worth noting?"></textarea>
+          <button type="submit">Log</button>
+        </form>
+        <div id="workoutList"></div>
+      </div>
+
+      <!-- HEALTH -->
+      <div id="sub-health" class="subpanel">
+        <form id="healthForm" class="j-form">
+          <textarea id="healthInput" placeholder="How are you feeling physically today?"></textarea>
+          <button type="submit">Log</button>
+        </form>
+        <div id="healthList"></div>
+      </div>
+
+    </section>
+
+    <!-- THESIS -->
+    <section id="tab-thesis" class="tab-panel">
+      <h2 class="section-title">Thesis Log</h2>
+      <form id="thesisForm" class="j-form">
+        <textarea id="thesisInput" placeholder="Meeting notes, decisions, progress..."></textarea>
+        <button type="submit">Log</button>
+      </form>
+      <div id="thesisList"></div>
+    </section>
+
+  </main>
+
+  <nav id="bottomnav">
+    <button class="nav-btn active" data-tab="dashboard"><span class="ic">◆</span>Today</button>
+    <button class="nav-btn" data-tab="routine"><span class="ic">≡</span>Routine</button>
+    <button class="nav-btn" data-tab="rank"><span class="ic">▲</span>Rank</button>
+    <button class="nav-btn" data-tab="weekly"><span class="ic">◷</span>Weekly</button>
+    <button class="nav-btn" data-tab="grades"><span class="ic">A</span>Grades</button>
+    <button class="nav-btn" data-tab="workout"><span class="ic">●</span>Workout</button>
+    <button class="nav-btn" data-tab="thesis"><span class="ic">✎</span>Thesis</button>
+  </nav>
+
+  <div id="toast"></div>
+
+  <button id="stuckBtnGlobal" style="position:fixed; right:14px; bottom:74px; z-index:15; width:44px;height:44px;border-radius:50%;background:#141414;border:1px solid #333;color:#ccc;font-family:'Relidux',sans-serif;">?</button>
+  <button id="tipsBtnGlobal" style="position:fixed; right:14px; bottom:128px; z-index:15; width:44px;height:44px;border-radius:50%;background:#141414;border:1px solid #333;color:#e8b84b;font-family:'Relidux',sans-serif;font-size:18px;">✎</button>
+
+  <div id="stuckModal">
+    <div id="stuckSheet">
+      <h3>I'm stuck —</h3>
+      <div class="stuck-cats">
+        <button class="stuck-cat-btn" data-cat="starting">Can't start</button>
+        <button class="stuck-cat-btn" data-cat="overwhelmed">Overwhelmed</button>
+        <button class="stuck-cat-btn" data-cat="focus">Can't focus</button>
+        <button class="stuck-cat-btn" data-cat="motivation">No motivation</button>
+        <button class="stuck-cat-btn" data-cat="badstreak">Bad streak</button>
+        <button class="stuck-cat-btn" data-cat="workout">Workout stuck</button>
+        <button class="stuck-cat-btn" data-cat="nutrition">Diet slipping</button>
+      </div>
+      <div id="stuckResults"></div>
+      <button id="stuckClose">Close</button>
+    </div>
+  </div>
+
+  <div id="tipsModal">
+    <div id="tipsSheet">
+      <h3>Tips & Tricks</h3>
+      <div class="stuck-cats">
+        <button class="tips-cat-btn active" data-cat="study">Study</button>
+        <button class="tips-cat-btn" data-cat="workout">Workout</button>
+        <button class="tips-cat-btn" data-cat="nutrition">Nutrition</button>
+        <button class="tips-cat-btn" data-cat="cutting">Cutting</button>
+      </div>
+      <div id="tipsResults"></div>
+      <button id="tipsClose">Close</button>
+    </div>
+  </div>
+
+  <div id="skipReasonModal">
+    <div id="skipReasonSheet">
+      <h3>Why skipped? (optional)</h3>
+      <div class="stuck-cats" id="skipReasonQuick"></div>
+      <input type="text" id="skipCustomReason" placeholder="Or type your own reason...">
+      <div class="session-actions" style="margin-top:12px;">
+        <button id="skipConfirmBtn" class="primary-btn">Confirm Skip</button>
+        <button id="skipNoReasonBtn" class="ghost-btn">Skip, no reason</button>
+      </div>
+      <button id="skipReasonCancel">Cancel</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="js/idb.js"></script>
+<script src="js/data.js"></script>
+<script src="js/capacitor/capacitor.js"></script>
+<script src="js/capacitor/local-notifications.js"></script>
+<script src="js/capacitor/haptics.js"></script>
+<script src="js/app.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/native-bridge.js"></script>
+</body>
+</html>
