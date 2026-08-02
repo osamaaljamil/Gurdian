@@ -87,12 +87,12 @@ html, body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  padding-bottom: 64px;
+  padding-bottom: calc(64px + env(safe-area-inset-bottom));
 }
 
 /* HEADER / RANK BADGE */
 header#topbar {
-  padding: 18px 16px 14px;
+  padding: calc(18px + env(safe-area-inset-top)) 16px 14px;
   border-bottom: 1px solid var(--line);
   display: flex;
   align-items: center;
@@ -147,6 +147,7 @@ nav#bottomnav {
   background: #030303;
   border-top: 1px solid var(--line);
   display: flex;
+  padding-bottom: env(safe-area-inset-bottom);
   z-index: 20;
 }
 .nav-btn {
@@ -224,7 +225,7 @@ h2.section-title ~ h2.section-title { margin-top: 24px; }
 
 /* TOAST (motivation/consequence voice) */
 #toast {
-  position: fixed; left: 50%; bottom: 74px; transform: translateX(-50%) translateY(20px);
+  position: fixed; left: 50%; bottom: calc(74px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px);
   max-width: 420px; width: 88%;
   background: #070707; border: 1px solid #333; border-radius: 8px;
   padding: 16px 18px;
