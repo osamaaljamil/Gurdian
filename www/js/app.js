@@ -603,6 +603,39 @@ function weightGoalProgress() {
   return { pct, current, start, goal };
 }
 
+// ===== MATERIALS (subject PDFs) =====
+// Stored under a separate IndexedDB key from the main state, since PDFs can
+// be large and the main state gets rewritten on every routine tap/log.
+async function loadMaterials() {
+  const m = await idbGet('gr_materials');
+  return m || {};
+}
+async function saveMaterials(materials) {
+  await idbSet('gr_materials', materials);
+}
+function fileToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+async function addMaterial(courseKey, file) {
+  const materials = await loadMaterials();
+  if (!materials[courseKey]) materials[courseKey] = [];
+  const data = await fileToDataUrl(file);
+  const entry = { id: 'mat_' + Date.now(), name: file.name, size: file.size, data, addedTs: Date.now() };
+  materials[courseKey].push(entry);
+  await saveMaterials(materials);
+  return entry;
+}
+async function removeMaterial(courseKey, id) {
+  const materials = await loadMaterials();
+  materials[courseKey] = (materials[courseKey] || []).filter(f => f.id !== id);
+  await saveMaterials(materials);
+}
+
 // ===== BACKUP / RESTORE =====
 function exportBackup() {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });

@@ -312,6 +312,35 @@ h2.section-title ~ h2.section-title { margin-top: 24px; }
 .course-name { font-size: 13.5px; }
 .course-meta { font-size: 11px; color: var(--text-faint); margin-top: 2px; }
 .course-grade-select { width: auto; max-width: 150px; margin-bottom: 0; flex-shrink: 0; font-size: 12px; }
+
+/* MATERIALS (subject PDFs) */
+.material-course-block { margin-bottom: var(--sp-5); }
+.material-add-btn {
+  margin-left: auto; background: #070707; border: 1px solid var(--line); color: var(--header);
+  border-radius: var(--r-pill); padding: 6px 12px; font-size: 11.5px; cursor: pointer;
+}
+.material-file-info { flex: 1; min-width: 0; cursor: pointer; }
+.material-file-info strong { display: block; font-size: 13px; word-break: break-word; }
+
+#pdfViewerModal {
+  position: fixed; inset: 0; background: #000; z-index: 200;
+  display: none; flex-direction: column;
+}
+#pdfViewerModal.show { display: flex; }
+#pdfViewerBar {
+  display: flex; align-items: center; gap: 10px;
+  padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
+  border-bottom: 1px solid var(--line); background: #030303; flex-shrink: 0;
+}
+#pdfViewerTitle { flex: 1; min-width: 0; font-size: 13px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#pdfViewerPage { font-size: 11px; color: var(--text-faint); flex-shrink: 0; }
+#pdfViewerBar button {
+  background: #111; border: 1px solid #333; color: var(--text);
+  width: 30px; height: 30px; border-radius: var(--r-sm); font-size: 14px; flex-shrink: 0;
+}
+#pdfViewerCanvasWrap { flex: 1; overflow: auto; display: flex; justify-content: center; padding: 10px; }
+#pdfCanvas { max-width: 100%; height: auto; background: #fff; border-radius: 4px; }
+
 .empty {
   color: var(--text-faint); font-size: 13px;
   padding: 18px 12px; text-align: center;

@@ -340,6 +340,120 @@ function renderGrades() {
   });
 }
 
+$$('.grades-subnav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    $$('.grades-subnav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    $('#grades-sub-cgpa').classList.toggle('active', btn.dataset.gradessub === 'cgpa');
+    $('#grades-sub-materials').classList.toggle('active', btn.dataset.gradessub === 'materials');
+    if (btn.dataset.gradessub === 'materials') renderMaterials();
+  });
+});
+
+// ===== MATERIALS (subject PDFs) =====
+function fmtFileSize(bytes) {
+  if (bytes < 1024*1024) return Math.round(bytes/1024) + ' KB';
+  return (bytes/(1024*1024)).toFixed(1) + ' MB';
+}
+
+async function renderMaterials() {
+  const materials = await loadMaterials();
+  const wrap = $('#materialsList');
+  wrap.innerHTML = SEMESTER_COURSES.map(c => {
+    const files = materials[c.key] || [];
+    return `
+      <div class="material-course-block">
+        <div class="day-title-row">
+          <span class="day-title">${c.name}</span>
+          <label class="material-add-btn">
+            + Add PDF
+            <input type="file" accept="application/pdf" class="material-file-input" data-key="${c.key}" style="display:none;">
+          </label>
+        </div>
+        ${files.length ? files.map(f => `
+          <div class="history-item">
+            <div class="material-file-info" data-key="${c.key}" data-id="${f.id}">
+              <strong>${escapeHtml(f.name)}</strong>
+              <div class="hist-sub">${fmtFileSize(f.size)}</div>
+            </div>
+            <button class="ex-remove-btn" data-key="${c.key}" data-id="${f.id}">✕</button>
+          </div>
+        `).join('') : '<div class="empty">No files yet.</div>'}
+      </div>
+    `;
+  }).join('');
+
+  wrap.querySelectorAll('.material-file-input').forEach(input => {
+    input.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.type !== 'application/pdf') { showToast('Only PDF files are supported.'); return; }
+      await addMaterial(e.target.dataset.key, file);
+      showToast(`${file.name} added.`);
+      renderMaterials();
+    });
+  });
+  wrap.querySelectorAll('.material-file-info').forEach(el => {
+    el.addEventListener('click', async () => {
+      const materials = await loadMaterials();
+      const file = (materials[el.dataset.key] || []).find(f => f.id === el.dataset.id);
+      if (file) openPdfViewer(file);
+    });
+  });
+  wrap.querySelectorAll('.ex-remove-btn').forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      await removeMaterial(btn.dataset.key, btn.dataset.id);
+      renderMaterials();
+    });
+  });
+}
+
+// ---- PDF Viewer (pdf.js, fully offline) ----
+let _pdfDoc = null, _pdfPageNum = 1;
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'js/pdfjs/pdf.worker.min.js';
+}
+
+async function openPdfViewer(file) {
+  $('#pdfViewerModal').classList.add('show');
+  $('#pdfViewerTitle').textContent = file.name;
+  try {
+    const loadingTask = pdfjsLib.getDocument({ url: file.data });
+    _pdfDoc = await loadingTask.promise;
+    _pdfPageNum = 1;
+    renderPdfPage();
+  } catch (err) {
+    showToast('Could not open this PDF.');
+    closePdfViewer();
+  }
+}
+async function renderPdfPage() {
+  if (!_pdfDoc) return;
+  const page = await _pdfDoc.getPage(_pdfPageNum);
+  const canvas = $('#pdfCanvas');
+  const ctx = canvas.getContext('2d');
+  const containerWidth = $('#pdfViewerCanvasWrap').clientWidth - 20;
+  const unscaledViewport = page.getViewport({ scale: 1 });
+  const scale = containerWidth / unscaledViewport.width;
+  const viewport = page.getViewport({ scale });
+  canvas.width = viewport.width;
+  canvas.height = viewport.height;
+  await page.render({ canvasContext: ctx, viewport }).promise;
+  $('#pdfViewerPage').textContent = `${_pdfPageNum} / ${_pdfDoc.numPages}`;
+}
+function closePdfViewer() {
+  $('#pdfViewerModal').classList.remove('show');
+  _pdfDoc = null;
+}
+$('#pdfViewerClose')?.addEventListener('click', closePdfViewer);
+$('#pdfPrevBtn')?.addEventListener('click', () => {
+  if (_pdfDoc && _pdfPageNum > 1) { _pdfPageNum--; renderPdfPage(); }
+});
+$('#pdfNextBtn')?.addEventListener('click', () => {
+  if (_pdfDoc && _pdfPageNum < _pdfDoc.numPages) { _pdfPageNum++; renderPdfPage(); }
+});
+
 // ===== JOURNALS =====
 function renderJournalList(containerSel, arr, emptyText) {
   const el = $(containerSel);

@@ -110,7 +110,7 @@
       <button id="resetAllBtn" class="ghost-btn full-width" style="border-color:#4a1f1f; color:#e14b4b;">Erase All Data</button>
 
       <h2 class="section-title">About</h2>
-      <p class="backup-note" id="aboutVersion">Guardian v1.6</p>
+      <p class="backup-note" id="aboutVersion">Guardian v1.7</p>
       <button id="checkUpdateBtn" class="ghost-btn full-width">Check for Updates</button>
     </section>
 
@@ -130,15 +130,41 @@
 
     <!-- GRADES -->
     <section id="tab-grades" class="tab-panel">
-      <h2 class="section-title">CGPA Tracker</h2>
-      <div class="week-stats">
-        <div class="week-stat"><div class="num" id="gpaProjected">0.00</div><div class="lbl">Projected</div></div>
-        <div class="week-stat"><div class="num" id="gpaConfirmed">—</div><div class="lbl">Confirmed</div></div>
-        <div class="week-stat"><div class="num" id="gpaCreditsGraded">0/0</div><div class="lbl">Credits Graded</div></div>
+      <h2 class="section-title">Grades</h2>
+      <div class="subnav">
+        <button class="grades-subnav-btn active" data-gradessub="cgpa">CGPA</button>
+        <button class="grades-subnav-btn" data-gradessub="materials">Materials</button>
       </div>
-      <p class="backup-note">Projected assumes target grade for anything not yet graded. Confirmed only counts courses with a real grade entered.</p>
-      <div id="courseList"></div>
+
+      <div id="grades-sub-cgpa" class="subpanel active">
+        <div class="week-stats">
+          <div class="week-stat"><div class="num" id="gpaProjected">0.00</div><div class="lbl">Projected</div></div>
+          <div class="week-stat"><div class="num" id="gpaConfirmed">—</div><div class="lbl">Confirmed</div></div>
+          <div class="week-stat"><div class="num" id="gpaCreditsGraded">0/0</div><div class="lbl">Credits Graded</div></div>
+        </div>
+        <p class="backup-note">Projected assumes target grade for anything not yet graded. Confirmed only counts courses with a real grade entered.</p>
+        <div id="courseList"></div>
+      </div>
+
+      <div id="grades-sub-materials" class="subpanel">
+        <p class="backup-note">PDFs are stored on this device only — no cloud, works fully offline.</p>
+        <div id="materialsList"></div>
+      </div>
     </section>
+
+    <!-- PDF VIEWER -->
+    <div id="pdfViewerModal">
+      <div id="pdfViewerBar">
+        <span id="pdfViewerTitle">Document</span>
+        <span id="pdfViewerPage"></span>
+        <button id="pdfPrevBtn">‹</button>
+        <button id="pdfNextBtn">›</button>
+        <button id="pdfViewerClose">✕</button>
+      </div>
+      <div id="pdfViewerCanvasWrap">
+        <canvas id="pdfCanvas"></canvas>
+      </div>
+    </div>
 
     <!-- WORKOUT -->
     <section id="tab-workout" class="tab-panel">
@@ -341,6 +367,7 @@
 <script src="js/capacitor/capacitor.js"></script>
 <script src="js/capacitor/local-notifications.js"></script>
 <script src="js/capacitor/haptics.js"></script>
+<script src="js/pdfjs/pdf.min.js"></script>
 <script src="js/app.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/native-bridge.js"></script>
