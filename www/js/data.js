@@ -259,54 +259,61 @@ const COMMON_EXERCISES = [
 const WORKOUT_SESSION_TEMPLATES = {
   'Push A': {
     type: 'Push',
-    approxCalories: 280,
-    focus: 'Upper chest, chest, shoulders, and triceps.',
+    approxCalories: 320,
+    focus: 'Chest, front delts, lateral delts, and biceps. Triceps deliberately excluded — trained on Pull B instead.',
     exercises: [
-      { name: 'Incline Machine Press', sets: 3, reps: '8–12', weight: '', done: false },
-      { name: 'Machine Chest Press', sets: 3, reps: '8–12', weight: '', done: false },
-      { name: 'Pec Deck', sets: 3, reps: '10–15', weight: '', done: false },
-      { name: 'Machine Shoulder Press', sets: 3, reps: '8–12', weight: '', done: false },
-      { name: 'Cable Lateral Raise', sets: 3, reps: '12–20', weight: '', done: false },
-      { name: 'Rope Pushdown', sets: 3, reps: '10–15', weight: '', done: false }
-    ]
-  },
-  'Pull A': {
-    type: 'Pull',
-    approxCalories: 270,
-    focus: 'Lat width, upper-back thickness, rear delts, and biceps.',
-    exercises: [
-      { name: 'Lat Pulldown', sets: 3, reps: '8–12', weight: '', done: false },
-      { name: 'Cable Row', sets: 3, reps: '8–12', weight: '', done: false },
-      { name: 'Machine Row', sets: 3, reps: '8–12', weight: '', done: false },
-      { name: 'Rear Delt Fly', sets: 3, reps: '12–20', weight: '', done: false },
-      { name: 'Dumbbell Curl', sets: 3, reps: '8–12', weight: '', done: false },
-      { name: 'Hammer Curl', sets: 3, reps: '10–15', weight: '', done: false }
-    ]
-  },
-  'Push B': {
-    type: 'Push',
-    approxCalories: 290,
-    focus: 'Chest variation, shoulder width, and triceps balance.',
-    exercises: [
-      { name: 'Incline Machine Press', sets: 3, reps: '8–12', weight: '', done: false },
-      { name: 'Chest Press', sets: 3, reps: '8–12', weight: '', done: false },
-      { name: 'Cable Lateral Raise', sets: 4, reps: '12–20', weight: '', done: false },
-      { name: 'Rear Delt Fly', sets: 3, reps: '12–20', weight: '', done: false },
-      { name: 'Overhead Triceps Extension', sets: 3, reps: '10–15', weight: '', done: false },
-      { name: 'Rope Pushdown', sets: 3, reps: '10–15', weight: '', done: false }
+      { name: 'Barbell Bench Press', sets: 4, reps: '6–8', weight: '', done: false },
+      { name: 'Incline Dumbbell Press', sets: 3, reps: '8–10', weight: '', done: false },
+      { name: 'Cable Fly (low-to-high)', sets: 3, reps: '12–15', weight: '', done: false },
+      { name: 'Dumbbell Lateral Raise', sets: 4, reps: '12–15', weight: '', done: false },
+      { name: 'Barbell/EZ-Bar Curl', sets: 3, reps: '8–10', weight: '', done: false },
+      { name: 'Incline Dumbbell Curl', sets: 3, reps: '10–12', weight: '', done: false }
     ]
   },
   'Pull B': {
     type: 'Pull',
-    approxCalories: 275,
-    focus: 'Back density, lat emphasis, and arm development.',
+    approxCalories: 300,
+    focus: 'Back, rear delts, and triceps. Biceps deliberately excluded — trained on Push A instead.',
     exercises: [
-      { name: 'Lat Pulldown', sets: 3, reps: '8–12', weight: '', done: false },
-      { name: 'T-Bar Row', sets: 3, reps: '8–12', weight: '', done: false },
-      { name: 'Cable Row', sets: 3, reps: '8–12', weight: '', done: false },
-      { name: 'Machine Row', sets: 3, reps: '10–15', weight: '', done: false },
-      { name: 'Preacher Curl', sets: 3, reps: '8–12', weight: '', done: false },
-      { name: 'Hammer Curl', sets: 3, reps: '10–15', weight: '', done: false }
+      { name: 'Pull-Ups (or Lat Pulldown)', sets: 4, reps: '6–10', weight: '', done: false },
+      { name: 'Barbell Bent-Over Row', sets: 4, reps: '8–10', weight: '', done: false },
+      { name: 'Seated Cable Row', sets: 3, reps: '10–12', weight: '', done: false },
+      { name: 'Face Pull', sets: 4, reps: '15–20', weight: '', done: false },
+      { name: 'Overhead Rope Tricep Extension', sets: 3, reps: '10–12', weight: '', done: false },
+      { name: 'Cable Rope Pushdown', sets: 3, reps: '12–15', weight: '', done: false }
+    ]
+  },
+  'Legs': {
+    type: 'Legs',
+    approxCalories: 380,
+    focus: 'Full lower body — quads, hamstrings, glutes, and calves.',
+    exercises: [
+      { name: 'Barbell Back Squat', sets: 4, reps: '6–8', weight: '', done: false },
+      { name: 'Romanian Deadlift', sets: 4, reps: '8–10', weight: '', done: false },
+      { name: 'Leg Press', sets: 3, reps: '10–12', weight: '', done: false },
+      { name: 'Bulgarian Split Squat', sets: 3, reps: '10–12/leg', weight: '', done: false },
+      { name: 'Seated/Lying Leg Curl', sets: 3, reps: '12–15', weight: '', done: false },
+      { name: 'Standing Calf Raise', sets: 4, reps: '12–15', weight: '', done: false }
+    ]
+  },
+  'Cardio – Intervals': {
+    type: 'Cardio',
+    approxCalories: 300,
+    focus: 'Interval conditioning (log the actual intervals via the Cardio tab below) plus core work.',
+    exercises: [
+      { name: 'Hanging Leg Raise', sets: 3, reps: '12–15', weight: '', done: false },
+      { name: 'Cable Woodchopper', sets: 3, reps: '12/side', weight: '', done: false },
+      { name: 'Plank', sets: 3, reps: '45–60 sec', weight: '', done: false }
+    ]
+  },
+  'Cardio – Steady State': {
+    type: 'Cardio',
+    approxCalories: 350,
+    focus: 'Steady-state conditioning (log the session length via the Cardio tab below) plus core work.',
+    exercises: [
+      { name: 'Cable Crunch', sets: 3, reps: '15', weight: '', done: false },
+      { name: 'Russian Twist', sets: 3, reps: '20', weight: '', done: false },
+      { name: 'Dead Bug', sets: 3, reps: '12/side', weight: '', done: false }
     ]
   }
 };
@@ -329,8 +336,13 @@ const QUICK_FOODS = [
 // Cardio activities with approximate calorie burn per minute (moderate-vigorous effort)
 const CARDIO_ACTIVITIES = [
   { name: 'Brisk Walk', calsPerMin: 5 },
+  { name: 'Incline Treadmill Walk', calsPerMin: 6 },
+  { name: 'Jog / Run', calsPerMin: 11 },
+  { name: 'Interval Training', calsPerMin: 12 },
   { name: 'Cycling (Gym)', calsPerMin: 8 },
-  { name: 'Cross Trainer', calsPerMin: 9 }
+  { name: 'Rowing Machine', calsPerMin: 10 },
+  { name: 'Cross Trainer', calsPerMin: 9 },
+  { name: 'Swimming', calsPerMin: 9 }
 ];
 
 // Browsable reference library — evergreen tips, not situational "stuck" hacks.
