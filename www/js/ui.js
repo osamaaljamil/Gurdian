@@ -103,7 +103,26 @@ function renderCountdown() {
   animateNumber($('#cdDaysNum'), c.days, { duration: 700 });
 }
 
+function renderHealthCheckBanner() {
+  const el = $('#healthCheckBanner');
+  if (!el) return;
+  const issues = healthCheck();
+  if (!issues.length) { el.innerHTML = ''; return; }
+
+  el.innerHTML = issues.map(issue => `
+    <div class="health-banner ${issue.type}">
+      <span class="health-banner-icon">${issue.type === 'workout' ? '●' : '◆'}</span>
+      <span class="health-banner-text">${issue.text}</span>
+    </div>
+  `).join('');
+
+  el.querySelectorAll('.health-banner').forEach(b => {
+    b.addEventListener('click', () => showTab('workout'));
+  });
+}
+
 function renderDashboard() {
+  renderHealthCheckBanner();
   const { dayName, tasks } = getTodayTasks();
   $('#todayLabel').textContent = dayName;
   const list = $('#todayTaskList');

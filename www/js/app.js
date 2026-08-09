@@ -603,6 +603,52 @@ function weightGoalProgress() {
   return { pct, current, start, goal };
 }
 
+// ===== HEALTH CHECK (workout/nutrition consistency, separate from the routine task) =====
+function daysSinceLastWorkout() {
+  const allTs = [
+    ...state.workoutHistory.map(h => h.ts),
+    ...state.cardioLog.map(c => c.ts)
+  ];
+  if (!allTs.length) return null; // never logged anything
+  const mostRecent = Math.max(...allTs);
+  return Math.floor((Date.now() - mostRecent) / (1000*60*60*24));
+}
+
+function mealsLoggedToday() {
+  return state.meals.some(m => m.date === todayKey());
+}
+
+function daysSinceLastMeal() {
+  if (!state.meals.length) return null;
+  const mostRecentDate = state.meals.reduce((latest, m) => m.date > latest ? m.date : latest, state.meals[0].date);
+  const diffMs = new Date(todayKey()+'T00:00:00') - new Date(mostRecentDate+'T00:00:00');
+  return Math.floor(diffMs / (1000*60*60*24));
+}
+
+function healthCheck() {
+  const workoutGapDays = daysSinceLastWorkout();
+  const mealGapDays = daysSinceLastMeal();
+  const issues = [];
+
+  if (workoutGapDays === null) {
+    issues.push({ type: 'workout', text: "No workout session logged yet. The Sessions tab is sitting empty — that's the actual gap, not just a bad week." });
+  } else if (workoutGapDays >= 5) {
+    issues.push({ type: 'workout', text: `${workoutGapDays} days since your last logged workout. This isn't a slow week anymore — this is the routine breaking down.` });
+  } else if (workoutGapDays >= 3) {
+    issues.push({ type: 'workout', text: `${workoutGapDays} days since your last logged workout. Worth getting back in before this becomes the new normal.` });
+  }
+
+  if (mealGapDays === null) {
+    issues.push({ type: 'nutrition', text: "No meals logged at all yet. You can't see your own pattern until you start tracking it." });
+  } else if (mealGapDays >= 3) {
+    issues.push({ type: 'nutrition', text: `${mealGapDays} days since you last logged a meal. Untracked eating is how a cut or a bulk quietly turns into neither.` });
+  } else if (mealGapDays >= 1) {
+    issues.push({ type: 'nutrition', text: `Nothing logged today yet. Doesn't need to be perfect — just log what you actually ate.` });
+  }
+
+  return issues;
+}
+
 // ===== MATERIALS (subject PDFs) =====
 // Stored under a separate IndexedDB key from the main state, since PDFs can
 // be large and the main state gets rewritten on every routine tap/log.

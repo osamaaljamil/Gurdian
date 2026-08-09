@@ -140,6 +140,26 @@ async function nativeScheduleRoutine() {
         });
       }
     }
+
+    // Today only: an evening nudge if workout/nutrition logging has actually
+    // gone quiet. Computed live right now, at schedule time — future days in
+    // this window get re-evaluated fresh every time the app reopens.
+    if (dayOffset === 0 && typeof healthCheck === 'function') {
+      const issues = healthCheck();
+      if (issues.length) {
+        const checkAt = new Date(targetDate);
+        checkAt.setHours(21, 30, 0, 0);
+        if (checkAt > now) {
+          notifications.push({
+            id: idFromString('healthcheck_' + dateKey),
+            title: issues.length > 1 ? 'Slipping on two fronts' : (issues[0].type === 'workout' ? 'Gym check' : 'Nutrition check'),
+            body: issues.map(i => i.text).join(' '),
+            schedule: { at: checkAt },
+            smallIcon: 'ic_stat_icon'
+          });
+        }
+      }
+    }
   }
 
   // native schedulers cap batch size; chunk into groups of 60 to be safe

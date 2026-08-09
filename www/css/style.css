@@ -377,6 +377,19 @@ h2.section-title ~ h2.section-title { margin-top: 24px; }
   margin-bottom: 16px;
   text-align: center;
 }
+.health-banner {
+  display: flex; align-items: flex-start; gap: 10px;
+  background: var(--panel); border: 1px solid #4a2f1f;
+  border-left: 3px solid #d9a441;
+  border-radius: var(--r-lg);
+  padding: var(--sp-4); margin-bottom: var(--sp-2);
+  cursor: pointer;
+}
+.health-banner.nutrition { border-left-color: #d97a3d; }
+.health-banner-icon { color: #d9a441; font-size: 12px; margin-top: 1px; flex-shrink: 0; }
+.health-banner.nutrition .health-banner-icon { color: #d97a3d; }
+.health-banner-text { font-family: 'ForcedSquare', sans-serif; font-size: 13px; line-height: 1.5; color: var(--text-dim); }
+
 .countdown-box .cd-days {
   font-family: 'Relidux', sans-serif;
   color: var(--header);
