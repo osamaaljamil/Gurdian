@@ -259,77 +259,74 @@ const COMMON_EXERCISES = [
 const WORKOUT_SESSION_TEMPLATES = {
   'Push A': {
     type: 'Push',
-    approxCalories: 320,
-    focus: 'Chest, front delts, lateral delts, and biceps. Triceps deliberately excluded — trained on Pull B instead.',
+    approxCalories: 300,
+    focus: 'Upper chest, side delts, and biceps.',
     exercises: [
-      { name: 'Barbell Bench Press', sets: 4, reps: '6–8', weight: '', done: false },
-      { name: 'Incline Dumbbell Press', sets: 3, reps: '8–10', weight: '', done: false },
-      { name: 'Cable Fly (low-to-high)', sets: 3, reps: '12–15', weight: '', done: false },
-      { name: 'Dumbbell Lateral Raise', sets: 4, reps: '12–15', weight: '', done: false },
-      { name: 'Barbell/EZ-Bar Curl', sets: 3, reps: '8–10', weight: '', done: false },
-      { name: 'Incline Dumbbell Curl', sets: 3, reps: '10–12', weight: '', done: false }
+      { name: 'Incline Machine Press', sets: 3, reps: '6–10 · RIR 1–2', weight: '', done: false },
+      { name: 'Low-Incline Dumbbell Press', sets: 2, reps: '8–12 · RIR 1–2', weight: '', done: false },
+      { name: 'Cable Fly', sets: 2, reps: '10–15 · RIR 1', weight: '', done: false },
+      { name: 'Cable Lateral Raise', sets: 4, reps: '12–20 · RIR 1–2', weight: '', done: false },
+      { name: 'Machine Shoulder Press', sets: 2, reps: '6–10 · RIR 1–2', weight: '', done: false },
+      { name: 'Bayesian Cable Curl', sets: 2, reps: '10–15 · RIR 1–2', weight: '', done: false },
+      { name: 'Preacher Curl', sets: 2, reps: '8–12 · RIR 1–2', weight: '', done: false }
     ]
   },
-  'Pull B': {
+  'Pull A': {
     type: 'Pull',
-    approxCalories: 300,
-    focus: 'Back, rear delts, and triceps. Biceps deliberately excluded — trained on Push A instead.',
+    approxCalories: 310,
+    focus: 'Lat width, back thickness, rear delts, and triceps.',
     exercises: [
-      { name: 'Pull-Ups (or Lat Pulldown)', sets: 4, reps: '6–10', weight: '', done: false },
-      { name: 'Barbell Bent-Over Row', sets: 4, reps: '8–10', weight: '', done: false },
-      { name: 'Seated Cable Row', sets: 3, reps: '10–12', weight: '', done: false },
-      { name: 'Face Pull', sets: 4, reps: '15–20', weight: '', done: false },
-      { name: 'Overhead Rope Tricep Extension', sets: 3, reps: '10–12', weight: '', done: false },
-      { name: 'Cable Rope Pushdown', sets: 3, reps: '12–15', weight: '', done: false }
-    ]
-  },
-  'Legs': {
-    type: 'Legs',
-    approxCalories: 380,
-    focus: 'Full lower body — quads, hamstrings, glutes, and calves.',
-    exercises: [
-      { name: 'Barbell Back Squat', sets: 4, reps: '6–8', weight: '', done: false },
-      { name: 'Romanian Deadlift', sets: 4, reps: '8–10', weight: '', done: false },
-      { name: 'Leg Press', sets: 3, reps: '10–12', weight: '', done: false },
-      { name: 'Bulgarian Split Squat', sets: 3, reps: '10–12/leg', weight: '', done: false },
-      { name: 'Seated/Lying Leg Curl', sets: 3, reps: '12–15', weight: '', done: false },
-      { name: 'Standing Calf Raise', sets: 4, reps: '12–15', weight: '', done: false }
-    ]
-  },
-  'Cardio – Intervals': {
-    type: 'Cardio',
-    approxCalories: 300,
-    focus: 'Interval conditioning (log the actual intervals via the Cardio tab below) plus core work.',
-    exercises: [
-      { name: 'Hanging Leg Raise', sets: 3, reps: '12–15', weight: '', done: false },
-      { name: 'Cable Woodchopper', sets: 3, reps: '12/side', weight: '', done: false },
-      { name: 'Plank', sets: 3, reps: '45–60 sec', weight: '', done: false }
-    ]
-  },
-  'Cardio – Steady State': {
-    type: 'Cardio',
-    approxCalories: 350,
-    focus: 'Steady-state conditioning (log the session length via the Cardio tab below) plus core work.',
-    exercises: [
-      { name: 'Cable Crunch', sets: 3, reps: '15', weight: '', done: false },
-      { name: 'Russian Twist', sets: 3, reps: '20', weight: '', done: false },
-      { name: 'Dead Bug', sets: 3, reps: '12/side', weight: '', done: false }
+      { name: 'Pull-Up / Assisted Pull-Up (or Lat Pulldown)', sets: 3, reps: '6–10 · RIR 1–2', weight: '', done: false },
+      { name: 'Chest-Supported T-Bar Row', sets: 3, reps: '8–12 · RIR 1–2', weight: '', done: false },
+      { name: 'Single-Arm Lat Pulldown', sets: 2, reps: '10–15 · RIR 1–2', weight: '', done: false },
+      { name: 'Straight-Arm Pulldown', sets: 2, reps: '12–15 · RIR 1', weight: '', done: false },
+      { name: 'Reverse Pec Deck', sets: 3, reps: '12–20 · RIR 1–2', weight: '', done: false },
+      { name: 'Cable Pushdown', sets: 3, reps: '8–12 · RIR 1–2', weight: '', done: false },
+      { name: 'Overhead Cable Extension', sets: 2, reps: '10–15 · RIR 1–2', weight: '', done: false }
     ]
   },
   'Leg & Abs': {
     type: 'Legs',
-    approxCalories: 300,
-    focus: 'Quads, hamstrings, calves, and core.',
+    approxCalories: 150,
+    focus: 'Leg maintenance — only if cleared for the SI joint issue, otherwise skip straight to the walk. Follow with a 90-minute walk, logged separately via the Cardio tab.',
     exercises: [
-      { name: 'Squat', sets: 4, reps: '8–12', weight: '', done: false },
-      { name: 'Leg Press', sets: 3, reps: '10–15', weight: '', done: false },
-      { name: 'Leg Curl', sets: 3, reps: '10–15', weight: '', done: false },
-      { name: 'Calf Raise', sets: 4, reps: '12–20', weight: '', done: false },
-      { name: 'Hanging Leg Raise', sets: 3, reps: '10–15', weight: '', done: false },
-      { name: 'Plank', sets: 3, reps: '30–60s', weight: '', done: false }
+      { name: 'Leg Extension', sets: 2, reps: '12–15 · RIR 3', weight: '', done: false },
+      { name: 'Seated/Lying Leg Curl', sets: 2, reps: '12–15 · RIR 3', weight: '', done: false },
+      { name: 'Leg Press (only if fully tolerated)', sets: 2, reps: '10–15 · RIR 3–4', weight: '', done: false },
+      { name: 'Calf Raise', sets: 2, reps: '12–20 · RIR 2–3', weight: '', done: false }
+    ]
+  },
+  'Push B': {
+    type: 'Push',
+    approxCalories: 310,
+    focus: 'Chest, side delts, and biceps.',
+    exercises: [
+      { name: 'Smith Machine Low-Incline Press', sets: 3, reps: '8–12 · RIR 1–2', weight: '', done: false },
+      { name: 'Machine Chest Press', sets: 2, reps: '8–12 · RIR 1–2', weight: '', done: false },
+      { name: 'High-to-Low Cable Fly', sets: 2, reps: '12–15 · RIR 1', weight: '', done: false },
+      { name: 'Cable Lateral Raise', sets: 3, reps: '12–20 · RIR 1–2', weight: '', done: false },
+      { name: 'Lean-Away Cable Lateral Raise', sets: 2, reps: '12–20 · RIR 1–2', weight: '', done: false },
+      { name: 'Reverse-Grip Cable Curl', sets: 2, reps: '10–15 · RIR 1–2', weight: '', done: false },
+      { name: 'Hammer Curl', sets: 2, reps: '8–12 · RIR 1–2', weight: '', done: false }
+    ]
+  },
+  'Pull B': {
+    type: 'Pull',
+    approxCalories: 330,
+    focus: 'V-taper, rear delts, and triceps.',
+    exercises: [
+      { name: 'Neutral-Grip Lat Pulldown', sets: 3, reps: '8–12 · RIR 1–2', weight: '', done: false },
+      { name: 'Chest-Supported Machine Row', sets: 3, reps: '8–12 · RIR 1–2', weight: '', done: false },
+      { name: 'Seated Cable Row', sets: 2, reps: '8–12 · RIR 1–2', weight: '', done: false },
+      { name: 'Single-Arm Lat Pulldown', sets: 2, reps: '10–15 · RIR 1–2', weight: '', done: false },
+      { name: 'Reverse Pec Deck', sets: 3, reps: '12–20 · RIR 1–2', weight: '', done: false },
+      { name: 'Cable Y-Raise', sets: 2, reps: '12–20 · RIR 1–2', weight: '', done: false },
+      { name: 'Cable Pushdown', sets: 3, reps: '8–12 · RIR 1–2', weight: '', done: false },
+      { name: 'Overhead Cable Extension', sets: 2, reps: '10–15 · RIR 1–2', weight: '', done: false }
     ]
   }
 };
+const WORKOUT_TEMPLATE_VERSION = 2; // bump whenever the above changes, forces a resync of on-device state.sessions
 
 // Which session template each weekday defaults to opening (Fri/Sat = rest, no default)
 const DAY_SESSION_MAP = {

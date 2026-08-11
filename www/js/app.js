@@ -9,6 +9,7 @@ function defaultState() {
     points: 0, logs: [], health: [], workoutNotes: [],
     thesis: [], notified: {}, semesterHistory: [], exerciseLog: [],
     sessions: deepClone(WORKOUT_SESSION_TEMPLATES),
+    workoutTemplateVersion: WORKOUT_TEMPLATE_VERSION,
     workoutHistory: [], meals: [], progressLog: [], cardioLog: [],
     nutritionTargets: { calories: 2200, protein: 160, carbs: 220, fat: 70 },
     weightGoal: { start: null, goal: null },
@@ -32,7 +33,19 @@ async function initState() {
   if (existing) {
     if (!existing.exerciseLog) existing.exerciseLog = [];
     if (!existing.sessions) existing.sessions = deepClone(WORKOUT_SESSION_TEMPLATES);
-    if (!existing.sessions['Leg & Abs']) existing.sessions['Leg & Abs'] = deepClone(WORKOUT_SESSION_TEMPLATES['Leg & Abs']);
+    if (existing.workoutTemplateVersion !== WORKOUT_TEMPLATE_VERSION) {
+      const fresh = deepClone(WORKOUT_SESSION_TEMPLATES);
+      Object.keys(fresh).forEach(sessionName => {
+        const old = existing.sessions[sessionName];
+        if (!old) return;
+        fresh[sessionName].exercises.forEach(ex => {
+          const match = old.exercises.find(e => e.name === ex.name);
+          if (match && match.weight) ex.weight = match.weight;
+        });
+      });
+      existing.sessions = fresh;
+      existing.workoutTemplateVersion = WORKOUT_TEMPLATE_VERSION;
+    }
     if (!existing.workoutHistory) existing.workoutHistory = [];
     if (!existing.meals) existing.meals = [];
     if (!existing.progressLog) existing.progressLog = [];
