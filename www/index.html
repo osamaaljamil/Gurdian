@@ -111,7 +111,7 @@
       <button id="resetAllBtn" class="ghost-btn full-width" style="border-color:#4a1f1f; color:#e14b4b;">Erase All Data</button>
 
       <h2 class="section-title">About</h2>
-      <p class="backup-note" id="aboutVersion">Guardian v1.9.1</p>
+      <p class="backup-note" id="aboutVersion">Guardian v1.9.2 — by Edith</p>
       <button id="checkUpdateBtn" class="ghost-btn full-width">Check for Updates</button>
     </section>
 
@@ -132,12 +132,12 @@
     <!-- GRADES -->
     <section id="tab-grades" class="tab-panel">
       <h2 class="section-title">Grades</h2>
-      <div class="subnav">
-        <button class="grades-subnav-btn active" data-gradessub="cgpa">CGPA</button>
-        <button class="grades-subnav-btn" data-gradessub="materials">Materials</button>
+      <div class="subnav" style="display:none;">
+        <button class="grades-subnav-btn" data-gradessub="cgpa">CGPA</button>
+        <button class="grades-subnav-btn active" data-gradessub="materials">Materials</button>
       </div>
 
-      <div id="grades-sub-cgpa" class="subpanel active">
+      <div id="grades-sub-cgpa" class="subpanel">
         <div class="week-stats">
           <div class="week-stat"><div class="num" id="gpaProjected">0.00</div><div class="lbl">Projected</div></div>
           <div class="week-stat"><div class="num" id="gpaConfirmed">—</div><div class="lbl">Confirmed</div></div>
@@ -147,7 +147,7 @@
         <div id="courseList"></div>
       </div>
 
-      <div id="grades-sub-materials" class="subpanel">
+      <div id="grades-sub-materials" class="subpanel active">
         <p class="backup-note">PDFs are stored on this device only — no cloud, works fully offline.</p>
         <div id="materialsList"></div>
       </div>
@@ -158,12 +158,9 @@
       <div id="pdfViewerBar">
         <span id="pdfViewerTitle">Document</span>
         <span id="pdfViewerPage"></span>
-        <button id="pdfPrevBtn">‹</button>
-        <button id="pdfNextBtn">›</button>
         <button id="pdfViewerClose">✕</button>
       </div>
       <div id="pdfViewerCanvasWrap">
-        <canvas id="pdfCanvas"></canvas>
       </div>
     </div>
 
@@ -172,17 +169,15 @@
       <h2 class="section-title">Workout</h2>
 
       <div class="subnav">
-        <button class="subnav-btn active" data-sub="sessions">Sessions</button>
-        <button class="subnav-btn" data-sub="history">History</button>
-        <button class="subnav-btn" data-sub="nutrition">Nutrition</button>
-        <button class="subnav-btn" data-sub="progress">Progress</button>
-        <button class="subnav-btn" data-sub="notes">Notes</button>
-        <button class="subnav-btn" data-sub="health">Health</button>
+        <button class="subnav-btn active" data-sub="nutrition">Nutrition</button>
+        <button class="subnav-btn" data-sub="sessions">Sessions</button>
         <button class="subnav-btn" data-sub="calendar">Calendar</button>
+        <button class="subnav-btn" data-sub="progress">Progress</button>
+        <button class="subnav-btn" data-sub="history">History</button>
       </div>
 
       <!-- SESSIONS -->
-      <div id="sub-sessions" class="subpanel active">
+      <div id="sub-sessions" class="subpanel">
         <select id="sessionSelect" class="select-input"></select>
         <div id="sessionMeta" class="session-meta-box"></div>
         <div id="exerciseTableWrap"></div>
@@ -213,7 +208,7 @@
       </div>
 
       <!-- NUTRITION -->
-      <div id="sub-nutrition" class="subpanel">
+      <div id="sub-nutrition" class="subpanel active">
         <div id="macroBars"></div>
         <div class="quick-foods" id="quickFoods"></div>
         <form id="mealForm" class="stack-form">
@@ -269,24 +264,6 @@
         </details>
         <canvas id="weightChart" width="440" height="180"></canvas>
         <div id="progressList"></div>
-      </div>
-
-      <!-- NOTES -->
-      <div id="sub-notes" class="subpanel">
-        <form id="workoutForm" class="j-form">
-          <textarea id="workoutInput" placeholder="How did the session feel? Anything else worth noting?"></textarea>
-          <button type="submit">Log</button>
-        </form>
-        <div id="workoutList"></div>
-      </div>
-
-      <!-- HEALTH -->
-      <div id="sub-health" class="subpanel">
-        <form id="healthForm" class="j-form">
-          <textarea id="healthInput" placeholder="How are you feeling physically today?"></textarea>
-          <button type="submit">Log</button>
-        </form>
-        <div id="healthList"></div>
       </div>
 
       <div id="sub-calendar" class="subpanel">

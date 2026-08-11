@@ -338,8 +338,15 @@ h2.section-title ~ h2.section-title { margin-top: 24px; }
   background: #111; border: 1px solid #333; color: var(--text);
   width: 30px; height: 30px; border-radius: var(--r-sm); font-size: 14px; flex-shrink: 0;
 }
-#pdfViewerCanvasWrap { flex: 1; overflow: auto; display: flex; justify-content: center; padding: 10px; }
-#pdfCanvas { max-width: 100%; height: auto; background: #fff; border-radius: 4px; }
+#pdfViewerCanvasWrap {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  display: flex; flex-direction: column; align-items: center;
+  gap: 10px; padding: 10px; scroll-behavior: smooth;
+}
+.pdf-page-canvas {
+  display: block; max-width: 100%; background: #fff;
+  border-radius: 4px; box-shadow: 0 1px 6px rgba(0,0,0,0.4);
+}
 
 .empty {
   color: var(--text-faint); font-size: 13px;

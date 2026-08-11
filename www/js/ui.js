@@ -428,8 +428,9 @@ async function renderMaterials() {
   });
 }
 
-// ---- PDF Viewer (pdf.js, fully offline) ----
-let _pdfDoc = null, _pdfPageNum = 1;
+// ---- PDF Viewer (pdf.js, fully offline, continuous scroll) ----
+let _pdfDoc = null;
+let _pdfObserver = null;
 if (window.pdfjsLib) {
   pdfjsLib.GlobalWorkerOptions.workerSrc = 'js/pdfjs/pdf.worker.min.js';
 }
@@ -437,41 +438,73 @@ if (window.pdfjsLib) {
 async function openPdfViewer(file) {
   $('#pdfViewerModal').classList.add('show');
   $('#pdfViewerTitle').textContent = file.name;
+  const wrap = $('#pdfViewerCanvasWrap');
+  wrap.innerHTML = '';
   try {
     const loadingTask = pdfjsLib.getDocument({ url: file.data });
     _pdfDoc = await loadingTask.promise;
-    _pdfPageNum = 1;
-    renderPdfPage();
+    $('#pdfViewerPage').textContent = `1 / ${_pdfDoc.numPages}`;
+    await buildPdfPages(wrap);
   } catch (err) {
     showToast('Could not open this PDF.');
     closePdfViewer();
   }
 }
-async function renderPdfPage() {
-  if (!_pdfDoc) return;
-  const page = await _pdfDoc.getPage(_pdfPageNum);
-  const canvas = $('#pdfCanvas');
-  const ctx = canvas.getContext('2d');
-  const containerWidth = $('#pdfViewerCanvasWrap').clientWidth - 20;
-  const unscaledViewport = page.getViewport({ scale: 1 });
-  const scale = containerWidth / unscaledViewport.width;
-  const viewport = page.getViewport({ scale });
-  canvas.width = viewport.width;
-  canvas.height = viewport.height;
-  await page.render({ canvasContext: ctx, viewport }).promise;
-  $('#pdfViewerPage').textContent = `${_pdfPageNum} / ${_pdfDoc.numPages}`;
+
+async function buildPdfPages(wrap) {
+  const dpr = window.devicePixelRatio || 1;
+  const containerWidth = wrap.clientWidth - 20;
+  const canvases = [];
+
+  for (let i = 1; i <= _pdfDoc.numPages; i++) {
+    const page = await _pdfDoc.getPage(i);
+    const unscaledViewport = page.getViewport({ scale: 1 });
+    const cssScale = containerWidth / unscaledViewport.width;
+    const cssViewport = page.getViewport({ scale: cssScale });
+
+    const canvas = document.createElement('canvas');
+    canvas.className = 'pdf-page-canvas';
+    canvas.dataset.pageNum = i;
+    canvas.style.width = cssViewport.width + 'px';
+    canvas.style.height = cssViewport.height + 'px';
+    // Render at full device-pixel-ratio resolution, then display at CSS size — this is what actually fixes the blur.
+    canvas.width = Math.round(cssViewport.width * dpr);
+    canvas.height = Math.round(cssViewport.height * dpr);
+    canvas._pdfPage = page;
+    canvas._pdfScale = cssScale * dpr;
+    canvas._pdfRendered = false;
+    wrap.appendChild(canvas);
+    canvases.push(canvas);
+  }
+
+  if (_pdfObserver) _pdfObserver.disconnect();
+  _pdfObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      const canvas = entry.target;
+      if (entry.isIntersecting) {
+        $('#pdfViewerPage').textContent = `${canvas.dataset.pageNum} / ${_pdfDoc.numPages}`;
+        if (!canvas._pdfRendered) renderPdfCanvas(canvas);
+      }
+    });
+  }, { root: wrap, rootMargin: '800px 0px', threshold: 0.01 });
+
+  canvases.forEach(c => _pdfObserver.observe(c));
 }
+
+async function renderPdfCanvas(canvas) {
+  canvas._pdfRendered = true;
+  const viewport = canvas._pdfPage.getViewport({ scale: canvas._pdfScale });
+  const ctx = canvas.getContext('2d');
+  await canvas._pdfPage.render({ canvasContext: ctx, viewport }).promise;
+}
+
 function closePdfViewer() {
   $('#pdfViewerModal').classList.remove('show');
-  _pdfDoc = null;
+  if (_pdfObserver) { _pdfObserver.disconnect(); _pdfObserver = null; }
+  if (_pdfDoc) { _pdfDoc.destroy(); _pdfDoc = null; }
+  $('#pdfViewerCanvasWrap').innerHTML = '';
 }
 $('#pdfViewerClose')?.addEventListener('click', closePdfViewer);
-$('#pdfPrevBtn')?.addEventListener('click', () => {
-  if (_pdfDoc && _pdfPageNum > 1) { _pdfPageNum--; renderPdfPage(); }
-});
-$('#pdfNextBtn')?.addEventListener('click', () => {
-  if (_pdfDoc && _pdfPageNum < _pdfDoc.numPages) { _pdfPageNum++; renderPdfPage(); }
-});
 
 // ===== JOURNALS =====
 function renderJournalList(containerSel, arr, emptyText) {
@@ -483,7 +516,6 @@ function renderJournalList(containerSel, arr, emptyText) {
 }
 function escapeHtml(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
 
-function renderHealth() { renderJournalList('#healthList', state.health, 'No entries yet.'); }
 function renderThesis() { renderJournalList('#thesisList', state.thesis, 'No notes yet.'); }
 
 // ===== CALENDAR =====
@@ -546,8 +578,6 @@ $('#calNextBtn')?.addEventListener('click', () => {
 let activeSession = null;
 
 function renderWorkout() {
-  renderJournalList('#workoutList', state.workoutNotes, 'No notes yet.');
-  renderHealth();
   renderSessionSelect();
   populateCardioSelect();
   renderWorkoutHistoryList();
@@ -916,26 +946,12 @@ window.addEventListener('resize', () => {
   if ($('#sub-nutrition')?.classList.contains('active')) animateCanvasDraw(drawCalorieChart);
 });
 
-$('#healthForm')?.addEventListener('submit', async e => {
-  e.preventDefault();
-  const input = $('#healthInput');
-  if (!input.value.trim()) return;
-  state.health.push({ ts: Date.now(), text: input.value.trim() });
-  input.value = ''; await saveState(); renderHealth();
-});
 $('#thesisForm')?.addEventListener('submit', async e => {
   e.preventDefault();
   const input = $('#thesisInput');
   if (!input.value.trim()) return;
   state.thesis.push({ ts: Date.now(), text: input.value.trim() });
   input.value = ''; await saveState(); renderThesis();
-});
-$('#workoutForm')?.addEventListener('submit', async e => {
-  e.preventDefault();
-  const input = $('#workoutInput');
-  if (!input.value.trim()) return;
-  state.workoutNotes.push({ ts: Date.now(), text: input.value.trim() });
-  input.value = ''; await saveState(); renderWorkout();
 });
 
 // ===== STUCK MODAL =====
@@ -1076,7 +1092,7 @@ function showTab(name) {
   if (name === 'routine') renderRoutineWeek();
   if (name === 'rank') renderRank();
   if (name === 'weekly') renderWeekly();
-  if (name === 'grades') renderGrades();
+  if (name === 'grades') { renderGrades(); renderMaterials(); }
   if (name === 'workout') renderWorkout();
   if (name === 'thesis') renderThesis();
   if (name === 'settings') renderSettings();
