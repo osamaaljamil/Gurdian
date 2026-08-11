@@ -486,6 +486,62 @@ function escapeHtml(s){ const d=document.createElement('div'); d.textContent=s; 
 function renderHealth() { renderJournalList('#healthList', state.health, 'No entries yet.'); }
 function renderThesis() { renderJournalList('#thesisList', state.thesis, 'No notes yet.'); }
 
+// ===== CALENDAR =====
+let _calYear = new Date().getFullYear();
+let _calMonth = new Date().getMonth();
+
+function renderCalendar() {
+  const label = new Date(_calYear, _calMonth, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  $('#calMonthLabel').textContent = label;
+  const cells = monthCalendarData(_calYear, _calMonth);
+  const grid = $('#calGrid');
+  grid.innerHTML = cells.map((c, i) => {
+    if (!c) return `<div class="cal-cell empty"></div>`;
+    const isWeekend = c.weekday === 5 || c.weekday === 6; // Fri/Sat = actual rest days
+    let fillClass = 'none';
+    if (c.stats.pct !== null) {
+      fillClass = c.stats.pct >= 80 ? 'high' : c.stats.pct >= 40 ? 'mid' : 'low';
+    }
+    const prev = cells[i-1];
+    const streak = prev && c.stats.pct !== null && c.stats.pct >= 70 && prev.stats && prev.stats.pct !== null && prev.stats.pct >= 70;
+    return `
+      <div class="cal-cell ${c.isFuture ? 'future' : ''} ${isWeekend ? 'weekend' : ''} fill-${fillClass} ${streak ? 'streak' : ''}" data-date="${c.dateKey}">
+        <span class="cal-daynum">${c.day}</span>
+        ${c.stats.workoutLogged ? '<span class="cal-workout-dot"></span>' : ''}
+      </div>
+    `;
+  }).join('');
+
+  grid.querySelectorAll('.cal-cell[data-date]').forEach(cell => {
+    cell.addEventListener('click', () => openCalDayDetail(cell.dataset.date));
+  });
+}
+
+function openCalDayDetail(dateKey) {
+  const stats = dayCompletionStats(dateKey);
+  $('#calDayTitle').textContent = new Date(dateKey+'T00:00:00').toLocaleDateString(undefined, { weekday:'long', month:'long', day:'numeric' });
+  const rows = stats.logs.map(l => `
+    <div class="day-task pri-border-${l.priority}">
+      <span class="dt-name">${escapeHtml(l.label)}</span>
+      <span class="dt-pri" style="color:${l.status==='done'?'var(--green)':'var(--red)'}">${l.status === 'done' ? 'DONE' : 'SKIPPED'}</span>
+    </div>
+  `).join('');
+  $('#calDayBody').innerHTML = `
+    <div class="hist-sub" style="margin-bottom:10px;">${stats.done} done · ${stats.skipped} skipped${stats.pct!==null ? ' · '+stats.pct+'%' : ''} · workout ${stats.workoutLogged ? 'logged ✓' : 'not logged'}</div>
+    ${rows || '<div class="empty">No tasks logged this day.</div>'}
+  `;
+  $('#calDayModal').classList.add('show');
+}
+$('#calDayClose')?.addEventListener('click', () => $('#calDayModal').classList.remove('show'));
+$('#calPrevBtn')?.addEventListener('click', () => {
+  _calMonth--; if (_calMonth < 0) { _calMonth = 11; _calYear--; }
+  renderCalendar();
+});
+$('#calNextBtn')?.addEventListener('click', () => {
+  _calMonth++; if (_calMonth > 11) { _calMonth = 0; _calYear++; }
+  renderCalendar();
+});
+
 // ===== WORKOUT TAB (sub-nav) =====
 let activeSession = null;
 
@@ -513,24 +569,48 @@ $$('.subnav-btn').forEach(btn => {
     $(`#sub-${btn.dataset.sub}`).classList.add('active');
     if (btn.dataset.sub === 'progress') animateCanvasDraw(drawWeightChart);
     if (btn.dataset.sub === 'nutrition') animateCanvasDraw(drawCalorieChart);
+    if (btn.dataset.sub === 'calendar') renderCalendar();
   });
 });
 
 // -- SESSIONS --
+let _forceEditSession = false;
 function renderSessionSelect() {
   const select = $('#sessionSelect');
   const names = Object.keys(state.sessions);
   select.innerHTML = names.map(n => `<option value="${n}">${n}</option>`).join('');
-  if (!activeSession || !state.sessions[activeSession]) activeSession = names[0];
+  if (!activeSession || !state.sessions[activeSession]) {
+    activeSession = todaysSessionName() || names[0];
+  }
   select.value = activeSession;
+  _forceEditSession = false;
   renderSessionDetail();
 }
-$('#sessionSelect')?.addEventListener('change', e => { activeSession = e.target.value; renderSessionDetail(); });
+$('#sessionSelect')?.addEventListener('change', e => { activeSession = e.target.value; _forceEditSession = false; renderSessionDetail(); });
 
 function renderSessionDetail() {
   const s = state.sessions[activeSession];
   if (!s) return;
+  ensureSessionFreshForToday(activeSession);
   $('#sessionMeta').innerHTML = `<div class="session-type">${s.type}${s.approxCalories ? ` · ~${s.approxCalories} kcal` : ''}</div><div class="session-focus">${escapeHtml(s.focus||'')}</div>`;
+
+  if (isSessionLoggedToday(activeSession) && !_forceEditSession) {
+    const entry = state.workoutHistory.filter(h => h.session === activeSession && h.date === todayKey()).slice(-1)[0];
+    $('#exerciseTableWrap').innerHTML = `
+      <div class="session-logged-summary">
+        <div class="session-logged-check">✓ Already logged today</div>
+        <div class="hist-sub">${entry.completed}/${entry.total} exercises${entry.calories ? ' · ~'+entry.calories+' kcal' : ''}</div>
+        <button id="editLoggedSessionBtn" class="ghost-btn full-width">Edit Today's Log</button>
+      </div>
+    `;
+    $('#editLoggedSessionBtn')?.addEventListener('click', () => { _forceEditSession = true; renderSessionDetail(); });
+    $('#logSessionBtn').style.display = 'none';
+    $('#clearSessionBtn').style.display = 'none';
+    return;
+  }
+  $('#logSessionBtn').style.display = '';
+  $('#clearSessionBtn').style.display = '';
+
   $('#exerciseTableWrap').innerHTML = `
     <table class="ex-table"><tbody>
       ${s.exercises.map((ex,i) => {
@@ -579,6 +659,8 @@ $('#logSessionBtn')?.addEventListener('click', async () => {
   const completed = s.exercises.filter(e=>e.done).length;
   showToast(workoutSessionMessage(activeSession, completed, s.exercises.length, s.approxCalories));
   renderWorkoutHistoryList();
+  _forceEditSession = false;
+  renderSessionDetail();
 });
 $('#clearSessionBtn')?.addEventListener('click', async () => {
   await clearSessionCompletion(activeSession);

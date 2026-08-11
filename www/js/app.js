@@ -32,6 +32,7 @@ async function initState() {
   if (existing) {
     if (!existing.exerciseLog) existing.exerciseLog = [];
     if (!existing.sessions) existing.sessions = deepClone(WORKOUT_SESSION_TEMPLATES);
+    if (!existing.sessions['Leg & Abs']) existing.sessions['Leg & Abs'] = deepClone(WORKOUT_SESSION_TEMPLATES['Leg & Abs']);
     if (!existing.workoutHistory) existing.workoutHistory = [];
     if (!existing.meals) existing.meals = [];
     if (!existing.progressLog) existing.progressLog = [];
@@ -410,6 +411,50 @@ function workoutStats() {
 }
 
 // ===== WORKOUT SESSION TRACKER (Push/Pull) =====
+
+// Fixes the "old checkmarks carried over" bug: a session's ticks now belong
+// to a specific date. Opening it on a new day auto-clears them.
+function ensureSessionFreshForToday(sessionName) {
+  const s = state.sessions[sessionName];
+  if (!s) return;
+  const today = todayKey();
+  if (s.activeDate !== today) {
+    s.exercises.forEach(e => e.done = false);
+    s.activeDate = today;
+  }
+}
+function isSessionLoggedToday(sessionName) {
+  return state.workoutHistory.some(h => h.session === sessionName && h.date === todayKey());
+}
+function todaysSessionName() {
+  const dayName = DAYS[new Date().getDay()];
+  return DAY_SESSION_MAP[dayName] || null;
+}
+
+// ===== CALENDAR (day-by-day completion) =====
+function dayCompletionStats(dateKey) {
+  const logs = state.logs.filter(l => l.date === dateKey && l.priority !== 'unscored');
+  const done = logs.filter(l => l.status === 'done').length;
+  const skipped = logs.filter(l => l.status === 'skipped').length;
+  const total = done + skipped;
+  const pct = total ? Math.round((done/total)*100) : null;
+  const workoutLogged = state.workoutHistory.some(h => h.date === dateKey) || state.cardioLog.some(c => c.date === dateKey);
+  return { date: dateKey, done, skipped, total, pct, workoutLogged, logs };
+}
+function monthCalendarData(year, month) {
+  const firstDay = new Date(year, month, 1);
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  const startWeekday = firstDay.getDay();
+  const cells = [];
+  for (let i = 0; i < startWeekday; i++) cells.push(null);
+  const now = new Date();
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateObj = new Date(year, month, d);
+    const key = todayKey(dateObj);
+    cells.push({ day: d, dateKey: key, weekday: dateObj.getDay(), stats: dayCompletionStats(key), isFuture: dateObj > now });
+  }
+  return cells;
+}
 async function updateExerciseField(sessionName, index, field, value) {
   const ex = state.sessions[sessionName].exercises[index];
   if (!ex) return;

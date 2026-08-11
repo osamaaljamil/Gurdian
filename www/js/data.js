@@ -308,7 +308,26 @@ const WORKOUT_SESSION_TEMPLATES = {
       { name: 'Preacher Curl', sets: 3, reps: '8–12', weight: '', done: false },
       { name: 'Hammer Curl', sets: 3, reps: '10–15', weight: '', done: false }
     ]
+  },
+  'Leg & Abs': {
+    type: 'Legs',
+    approxCalories: 300,
+    focus: 'Quads, hamstrings, calves, and core.',
+    exercises: [
+      { name: 'Squat', sets: 4, reps: '8–12', weight: '', done: false },
+      { name: 'Leg Press', sets: 3, reps: '10–15', weight: '', done: false },
+      { name: 'Leg Curl', sets: 3, reps: '10–15', weight: '', done: false },
+      { name: 'Calf Raise', sets: 4, reps: '12–20', weight: '', done: false },
+      { name: 'Hanging Leg Raise', sets: 3, reps: '10–15', weight: '', done: false },
+      { name: 'Plank', sets: 3, reps: '30–60s', weight: '', done: false }
+    ]
   }
+};
+
+// Which session template each weekday defaults to opening (Fri/Sat = rest, no default)
+const DAY_SESSION_MAP = {
+  Sunday: 'Push A', Monday: 'Pull A', Tuesday: 'Leg & Abs',
+  Wednesday: 'Push B', Thursday: 'Pull B', Friday: null, Saturday: null
 };
 
 // Quick-add food chips for the nutrition tracker (approximate values)

@@ -111,7 +111,7 @@
       <button id="resetAllBtn" class="ghost-btn full-width" style="border-color:#4a1f1f; color:#e14b4b;">Erase All Data</button>
 
       <h2 class="section-title">About</h2>
-      <p class="backup-note" id="aboutVersion">Guardian v1.8</p>
+      <p class="backup-note" id="aboutVersion">Guardian v1.9.1</p>
       <button id="checkUpdateBtn" class="ghost-btn full-width">Check for Updates</button>
     </section>
 
@@ -178,6 +178,7 @@
         <button class="subnav-btn" data-sub="progress">Progress</button>
         <button class="subnav-btn" data-sub="notes">Notes</button>
         <button class="subnav-btn" data-sub="health">Health</button>
+        <button class="subnav-btn" data-sub="calendar">Calendar</button>
       </div>
 
       <!-- SESSIONS -->
@@ -288,6 +289,23 @@
         <div id="healthList"></div>
       </div>
 
+      <div id="sub-calendar" class="subpanel">
+        <div class="cal-nav-row">
+          <button id="calPrevBtn">‹</button>
+          <span id="calMonthLabel"></span>
+          <button id="calNextBtn">›</button>
+        </div>
+        <div class="cal-weekday-row">
+          <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span class="cal-weekend">F</span><span class="cal-weekend">S</span>
+        </div>
+        <div id="calGrid" class="cal-grid"></div>
+        <div class="cal-legend">
+          <span><i class="cal-dot high"></i> 80%+</span>
+          <span><i class="cal-dot mid"></i> 40–79%</span>
+          <span><i class="cal-dot low"></i> under 40%</span>
+        </div>
+      </div>
+
     </section>
 
     <!-- THESIS -->
@@ -358,6 +376,14 @@
         <button id="skipNoReasonBtn" class="ghost-btn">Skip, no reason</button>
       </div>
       <button id="skipReasonCancel">Cancel</button>
+    </div>
+  </div>
+
+  <div id="calDayModal">
+    <div id="calDaySheet">
+      <h3 id="calDayTitle">Day</h3>
+      <div id="calDayBody"></div>
+      <button id="calDayClose">Close</button>
     </div>
   </div>
 
