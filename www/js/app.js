@@ -15,7 +15,8 @@ function defaultState() {
     weightGoal: { start: null, goal: null },
     semesterConfig: null, // overrides SEMESTER default when set
     gpaTarget: null,      // overrides GOALS.targetGpa default when set
-    courseGrades: {}      // { courseKey: 'B+' } as grades are actually confirmed
+    courseGrades: {},     // { courseKey: 'B+' } as grades are actually confirmed
+    lastRolloverDate: todayKey()
   };
 }
 
@@ -106,6 +107,47 @@ function nextTier(idx) {
 }
 
 // ===== LOGGING =====
+
+// If a routine task is left completely unmarked past midnight, it was silently
+// costing nothing — ignoring a task and explicitly skipping it should not be
+// different outcomes. This walks every day between the last time the app was
+// opened and today, and for any task with no log entry that day, logs it as
+// skipped with the same point penalty a manual skip would apply.
+// First-ever run only looks back to yesterday, so days before this existed
+// aren't retroactively penalized.
+async function catchUpMissedTasks() {
+  const today = todayKey();
+  let cursor;
+  if (state.lastRolloverDate) {
+    cursor = new Date(state.lastRolloverDate);
+    cursor.setDate(cursor.getDate() + 1);
+  } else {
+    cursor = new Date();
+    cursor.setDate(cursor.getDate() - 1);
+  }
+
+  while (todayKey(cursor) < today) {
+    const dateKey = todayKey(cursor);
+    const dayName = DAYS[cursor.getDay()];
+    (ROUTINE[dayName] || []).forEach(task => {
+      if (task.priority === 'unscored') return;
+      const id = taskId(dayName, task) + '_' + dateKey;
+      if (state.logs.find(l => l.id === id)) return;
+      const weight = PRIORITY[task.priority];
+      state.points = Math.max(0, state.points + weight.skip);
+      state.logs.push({
+        id, day: dayName, date: dateKey, subject: task.subject,
+        label: task.label || SUBJECTS[task.subject].name,
+        priority: task.priority, status: 'skipped', delta: weight.skip,
+        ts: Date.now(), reason: 'Not marked'
+      });
+    });
+    cursor.setDate(cursor.getDate() + 1);
+  }
+  state.lastRolloverDate = today;
+  await saveState();
+}
+
 async function logTask(dayName, task, status, reason) {
   const id = taskId(dayName, task) + '_' + todayKey();
   // prevent double logging same occurrence same day

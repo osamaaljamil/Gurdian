@@ -1193,7 +1193,8 @@ $('#checkUpdateBtn')?.addEventListener('click', () => {
 });
 
 // ===== INIT =====
-stateReady.then(() => {
+stateReady.then(async () => {
+  await catchUpMissedTasks();
   showTab('dashboard');
   setInterval(() => {
     if (document.hidden) return;
