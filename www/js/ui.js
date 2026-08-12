@@ -198,6 +198,7 @@ async function handleLog(dayName, task, status, reason) {
   const entry = await logTask(dayName, task, status, reason);
   if (!entry) return;
   _justLoggedId = entry.id;
+  if (typeof cancelTaskNotifications === 'function') cancelTaskNotifications(dayName, task, todayKey());
   if (status === 'done') { if (typeof hapticSuccess === 'function') hapticSuccess(); }
   else { if (typeof hapticLight === 'function') hapticLight(); }
   renderHeader();

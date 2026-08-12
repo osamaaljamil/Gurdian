@@ -168,6 +168,22 @@ async function nativeScheduleRoutine() {
   }
 }
 
+// Cancels the scheduled start/end alarms for one specific task occurrence.
+// Called right after an in-app Done/Skip so a task already resolved through
+// the UI doesn't still get a "did you get it done?" alert later.
+async function cancelTaskNotifications(dayName, task, dateKey) {
+  if (!isNative()) return;
+  const LN = getLocalNotifications();
+  if (!LN) return;
+  const id = taskId(dayName, task);
+  try {
+    await LN.cancel({ notifications: [
+      { id: idFromString('start_' + id + '_' + dateKey) },
+      { id: idFromString('end_' + id + '_' + dateKey) }
+    ] });
+  } catch (e) {}
+}
+
 async function nativeHandleAction(actionId, extra) {
   if (!extra || !extra.taskId) return;
   const status = actionId === 'done' ? 'done' : actionId === 'skipped' ? 'skipped' : null;
