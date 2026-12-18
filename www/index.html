@@ -5,18 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Guardian</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0e0e10">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <div id="livePushOverlay" class="live-push-overlay" aria-live="assertive"></div>
 <div id="bgGlow"></div>
 <div id="app">
 
   <header id="topbar">
-    <div id="tierBadge">F</div>
+    <div id="tierBadge" class="gem-badge-wrap">
+      <div id="tierGemSvg"></div>
+      <span id="tierLetter">F</span>
+    </div>
     <div id="tierInfo">
-      <div id="tierGem">—</div>
+      <div id="tierGem">-</div>
       <div id="progressBar"><div id="progressFill"></div></div>
       <div id="progressLabel"></div>
     </div>
@@ -24,7 +28,7 @@
       <div id="pointsNow">0</div>
       <div class="pts-label">pts</div>
     </div>
-    <button id="settingsBtn" aria-label="Settings">⚙</button>
+    <button id="settingsBtn" aria-label="Settings" data-ico="settings"></button>
   </header>
 
   <main>
@@ -32,26 +36,62 @@
     <!-- DASHBOARD -->
     <section id="tab-dashboard" class="tab-panel active">
       <div id="countdownBox" class="countdown-box"></div>
+      <div id="todayHeroCard" class="today-hero-card"></div>
+      <div id="todayCalorieCard"></div>
       <div id="healthCheckBanner"></div>
       <div id="streakRow">
         <h2 class="section-title" id="todayLabel">Today</h2>
-        <div><span id="streakCount">0</span> <span style="font-size:11px;color:var(--text-faint)">day streak</span></div>
+        <div class="streak-pill">
+          <span class="streak-ico" data-ico="flame"></span>
+          <span id="streakCount">0</span>
+          <span class="streak-lbl">day streak</span>
+        </div>
       </div>
       <div id="todayTaskList"></div>
     </section>
 
-    <!-- ROUTINE (full week) -->
+    <!-- ROUTINE (full week + Uni B2 + In-App Editor) -->
     <section id="tab-routine" class="tab-panel">
-      <h2 class="section-title">Routine</h2>
+      <h2 class="section-title">Routine - Spring 2026 (B2)</h2>
       <div class="subnav">
         <button class="routine-subnav-btn active" data-routinesub="overall">Overall</button>
-        <button class="routine-subnav-btn" data-routinesub="uni">Uni</button>
+        <button class="routine-subnav-btn" data-routinesub="uni">Uni Timetable</button>
+        <button class="routine-subnav-btn" data-routinesub="edit">Edit Slots</button>
       </div>
       <div id="routine-sub-overall" class="subpanel active">
         <div id="routineWeek"></div>
       </div>
       <div id="routine-sub-uni" class="subpanel">
         <div id="uniSchedule"></div>
+      </div>
+      <div id="routine-sub-edit" class="subpanel">
+        <p class="backup-note">Edit your routine directly on-device - changes update Today and reschedule Android notifications automatically.</p>
+        <select id="reDaySelect" class="select-input">
+          <option value="Sunday">Sunday</option>
+          <option value="Monday">Monday</option>
+          <option value="Tuesday">Tuesday</option>
+          <option value="Wednesday">Wednesday</option>
+          <option value="Thursday">Thursday</option>
+          <option value="Friday">Friday</option>
+          <option value="Saturday">Saturday</option>
+        </select>
+        <div id="reSlotList"></div>
+        <h3 class="mini-title">Add Slot</h3>
+        <form id="reAddForm" class="stack-form">
+          <div class="ex-form-row">
+            <input id="reStart" type="time" value="19:00" required>
+            <input id="reEnd" type="time" value="20:30" required>
+          </div>
+          <select id="reSubject" class="select-input"></select>
+          <input id="reLabel" placeholder="Custom label (optional)">
+          <select id="rePriority" class="select-input">
+            <option value="high">High (+10 / −15 pts)</option>
+            <option value="medium">Medium (+6 / −6 pts)</option>
+            <option value="unscored">Unscored (0 pts)</option>
+          </select>
+          <button type="submit">Add Slot</button>
+        </form>
+        <button id="reResetBtn" class="ghost-btn full-width" style="margin-top:10px;">Reset to Spring 2026 Default</button>
       </div>
     </section>
 
@@ -73,17 +113,39 @@
         <button id="setPointsBtn">Set</button>
       </div>
 
-      <h2 class="section-title">Notifications</h2>
-      <div id="notifRow">
-        <span id="notifStatus">Notifications: tap to enable</span>
-        <button id="enableNotifs">Enable</button>
-        <button id="testNotif">Test</button>
+      <h2 class="section-title">Sound Effects (Honor Audio)</h2>
+      <div id="sfxSettingsRow" class="sfx-settings-card">
+        <div class="sfx-top-row">
+          <span id="sfxStatusLabel">Honor SFX: <strong>ON</strong> (High Honor on complete · Low Honor on skip/miss)</span>
+          <button id="toggleSfxBtn" class="ghost-btn">Mute</button>
+        </div>
+        <div class="sfx-test-row">
+          <button id="testHighHonorBtn" class="sfx-btn is-high">▶ High Honor (Complete)</button>
+          <button id="testLowHonorBtn" class="sfx-btn is-low">▶ Low Honor (Skip / Miss)</button>
+          <button id="testMissedBannerBtn" class="sfx-btn is-miss">Test Missed Alert</button>
+        </div>
+      </div>
+
+      <h2 class="section-title">Live Background Notifications</h2>
+      <div id="notifRow" class="notif-panel">
+        <div class="notif-top-line">
+          <span id="notifStatus">Background Push: tap Enable for lockscreen alerts</span>
+          <button id="enableNotifs">Enable</button>
+        </div>
+        <p class="backup-note" style="margin:6px 0 8px;">Fires in real time even when your phone screen is off — plays <strong>F1 Radio</strong> on notifications &amp; random texts, <strong>High Honor</strong> on ✓ Done, and <strong>Low Honor</strong> on ✕ Skip.</p>
+        <div class="sfx-test-row">
+          <button id="testNotif" class="sfx-btn is-low">▶ Test Notification (F1 Radio)</button>
+          <button id="testEndNotif" class="sfx-btn is-miss">Test End Push (✓ / ✕)</button>
+          <button id="testRealityNotif" class="sfx-btn">⚡ Test Reality Check</button>
+          <button id="testLockCountdownNotif" class="sfx-btn">🔔 Test Lockscreen Timer + Fact</button>
+          <button id="resyncNotifsBtn" class="sfx-btn">Resync 7-Day Alarms</button>
+        </div>
       </div>
 
       <h2 class="section-title">Semester Final Dates</h2>
       <p class="backup-note">Used for the countdown on your dashboard. Currently: <span id="currentSemesterLabel"></span></p>
       <form id="semesterForm" class="stack-form">
-        <input id="semName" placeholder="Semester name (e.g. Fall 2025)">
+        <input id="semName" placeholder="Semester name (e.g. Spring 2026)">
         <div class="ex-form-row">
           <input id="semStart" type="date">
           <input id="semEnd" type="date">
@@ -95,12 +157,12 @@
       <h2 class="section-title">GPA Target</h2>
       <p class="backup-note">Used in consequence/motivation messages. Currently: <span id="currentGpaLabel"></span></p>
       <div class="inline-add-form">
-        <input type="number" step="0.001" id="gpaTargetInput" placeholder="e.g. 3.538">
+        <input type="number" step="0.001" id="gpaTargetInput" placeholder="e.g. 3.600">
         <button id="setGpaBtn">Set</button>
       </div>
 
-      <h2 class="section-title">Backup & Restore</h2>
-      <p class="backup-note">Your data lives only on this device/URL. Export a backup before redeploying to a new link, or periodically as a safety copy.</p>
+      <h2 class="section-title">Backup &amp; Restore</h2>
+      <p class="backup-note">Your data lives only on this device. Export a backup periodically as a safety copy.</p>
       <div class="session-actions">
         <button id="exportBackupBtn" class="primary-btn">Export Backup</button>
         <label for="importBackupInput" class="ghost-btn" style="text-align:center; cursor:pointer;">Import Backup</label>
@@ -111,44 +173,97 @@
       <button id="resetAllBtn" class="ghost-btn full-width" style="border-color:#4a1f1f; color:#e14b4b;">Erase All Data</button>
 
       <h2 class="section-title">About</h2>
-      <p class="backup-note" id="aboutVersion">Guardian v1.9.5 — by Edith</p>
+      <p class="backup-note" id="aboutVersion">Guardian v2.2.1 - Spring 2026 (Section B · B2)</p>
       <button id="checkUpdateBtn" class="ghost-btn full-width">Check for Updates</button>
     </section>
 
-    <!-- WEEKLY REPORT -->
+    <!-- WEEKLY REPORT (v2.10 Command Center Overhaul) -->
     <section id="tab-weekly" class="tab-panel">
-      <h2 class="section-title">Weekly Report</h2>
-      <div class="week-stats">
-        <div class="week-stat"><div class="num" id="weekDone">0</div><div class="lbl">Done</div></div>
-        <div class="week-stat"><div class="num" id="weekSkipped">0</div><div class="lbl">Skipped</div></div>
-        <div class="week-stat"><div class="num" id="weekPct">0%</div><div class="lbl">Rate</div></div>
+      <div class="wkly-hero-card">
+        <div class="wkly-hero-top">
+          <div class="wkly-ring-wrap">
+            <svg class="wkly-ring-svg" viewBox="0 0 88 88">
+              <circle class="wkly-ring-bg" cx="44" cy="44" r="36"></circle>
+              <circle class="wkly-ring-fg" id="weekRingFg" cx="44" cy="44" r="36" stroke-dasharray="226.2" stroke-dashoffset="226.2"></circle>
+            </svg>
+            <div class="wkly-ring-center">
+              <span class="wkly-ring-pct" id="weekPct">0%</span>
+              <span class="wkly-ring-lbl">RATE</span>
+            </div>
+          </div>
+          <div class="wkly-hero-copy">
+            <div class="wkly-hero-badges">
+              <span class="wkly-title">Weekly Command</span>
+              <span class="wkly-status-pill" id="weekStatusPill">ACTIVE</span>
+            </div>
+            <div id="weekVerdict" class="wkly-verdict-text"></div>
+          </div>
+        </div>
+        <div class="wkly-kpi-grid">
+          <div class="wkly-kpi"><span class="wkly-kpi-val" id="weekDone" style="color:#34d399;">0</span><span class="wkly-kpi-lbl">Tasks Done</span></div>
+          <div class="wkly-kpi"><span class="wkly-kpi-val" id="weekSkipped" style="color:#fb7185;">0</span><span class="wkly-kpi-lbl">Skipped</span></div>
+          <div class="wkly-kpi"><span class="wkly-kpi-val" id="weekWorkouts" style="color:#38bdf8;">0</span><span class="wkly-kpi-lbl">Workouts</span></div>
+          <div class="wkly-kpi"><span class="wkly-kpi-val" id="weekCardioMin" style="color:#fbbf24;">0m</span><span class="wkly-kpi-lbl">Cardio</span></div>
+        </div>
       </div>
-      <div id="weekVerdict"></div>
 
-      <h2 class="section-title">Weekly Log</h2>
+      <div class="wkly-pulse-card">
+        <div class="wkly-card-hdr">
+          <span>7-Day Execution Pulse</span>
+          <span class="wkly-card-sub" id="weekBestDayBadge">Sun – Sat</span>
+        </div>
+        <div id="weekDailyPulse" class="wkly-pulse-bars"></div>
+      </div>
+
+      <h2 class="section-title">Subject Adherence (14 Days)</h2>
+      <div class="chart-card">
+        <div id="adherenceEmpty" class="empty" style="display:none;">Log routine tasks to see per-subject adherence here.</div>
+        <div class="chart-wrap" id="adherenceChartWrap" style="height:200px;">
+          <canvas id="adherenceChart"></canvas>
+        </div>
+      </div>
+
+      <h2 class="section-title">Weekly History</h2>
       <div id="weeklyHistoryLog"></div>
     </section>
 
-    <!-- GRADES -->
+    <!-- GRADES (CGPA + Attendance + Syllabus + Materials) -->
     <section id="tab-grades" class="tab-panel">
-      <h2 class="section-title">Grades</h2>
-      <div class="subnav" style="display:none;">
-        <button class="grades-subnav-btn" data-gradessub="cgpa">CGPA</button>
-        <button class="grades-subnav-btn active" data-gradessub="materials">Materials</button>
+      <h2 class="section-title">Academics - Spring 2026</h2>
+      <div class="subnav">
+        <button class="grades-subnav-btn active" data-gradessub="cgpa">CGPA</button>
+        <button class="grades-subnav-btn" data-gradessub="hacks">Hacks</button>
+        <button class="grades-subnav-btn" data-gradessub="attendance">Attendance</button>
+        <button class="grades-subnav-btn" data-gradessub="syllabus">Syllabus</button>
+        <button class="grades-subnav-btn" data-gradessub="materials">Materials</button>
       </div>
 
-      <div id="grades-sub-cgpa" class="subpanel">
+      <div id="grades-sub-cgpa" class="subpanel active">
         <div class="week-stats">
-          <div class="week-stat"><div class="num" id="gpaProjected">0.00</div><div class="lbl">Projected</div></div>
-          <div class="week-stat"><div class="num" id="gpaConfirmed">—</div><div class="lbl">Confirmed</div></div>
-          <div class="week-stat"><div class="num" id="gpaCreditsGraded">0/0</div><div class="lbl">Credits Graded</div></div>
+          <div class="week-stat"><div class="num" id="gpaProjected">0.000</div><div class="lbl">Projected</div></div>
+          <div class="week-stat"><div class="num" id="gpaConfirmed">-</div><div class="lbl">Confirmed</div></div>
+          <div class="week-stat"><div class="num" id="gpaCreditsGraded">0/15</div><div class="lbl">Credits Graded</div></div>
         </div>
-        <p class="backup-note">Projected assumes target grade for anything not yet graded. Confirmed only counts courses with a real grade entered.</p>
+        <p class="backup-note">Projected assumes target grade for ungraded courses. Confirmed counts only graded courses.</p>
         <div id="courseList"></div>
       </div>
 
-      <div id="grades-sub-materials" class="subpanel active">
-        <p class="backup-note">PDFs are stored on this device only — no cloud, works fully offline.</p>
+      <div id="grades-sub-hacks" class="subpanel">
+        <div id="austHacksWrap"></div>
+      </div>
+
+      <div id="grades-sub-attendance" class="subpanel">
+        <p class="backup-note">Tracks your 75% minimum attendance threshold per course and calculates your exact miss/recovery margin.</p>
+        <div id="attendanceList"></div>
+      </div>
+
+      <div id="grades-sub-syllabus" class="subpanel">
+        <p class="backup-note">Add chapters or modules per course and check them off as you finish studying.</p>
+        <div id="syllabusList"></div>
+      </div>
+
+      <div id="grades-sub-materials" class="subpanel">
+        <p class="backup-note">PDFs are stored locally on this device - works fully offline.</p>
         <div id="materialsList"></div>
       </div>
     </section>
@@ -156,11 +271,36 @@
     <!-- PDF VIEWER -->
     <div id="pdfViewerModal">
       <div id="pdfViewerBar">
-        <span id="pdfViewerTitle">Document</span>
-        <span id="pdfViewerPage"></span>
-        <button id="pdfViewerClose">✕</button>
+        <div class="pdf-bar-left">
+          <span class="pdf-badge">PDF</span>
+          <span id="pdfViewerTitle">Document</span>
+        </div>
+        <div class="pdf-bar-actions">
+          <button id="pdfInvertBtn" class="pdf-tool-btn pdf-dark-btn" title="Toggle Dark Mode for PDF" aria-label="Dark mode">🌙 Dark</button>
+          <button id="pdfDownloadBtn" class="pdf-tool-btn" title="Download PDF" aria-label="Download">⬇</button>
+          <button id="pdfViewerClose" class="pdf-tool-btn pdf-close-btn" aria-label="Close" data-ico="x"></button>
+        </div>
       </div>
       <div id="pdfViewerCanvasWrap">
+        <div id="pdfLoadingState" class="pdf-loading" style="display:none;">Rendering PDF…</div>
+        <div id="pdfPagesContainer" class="pdf-pages-container"></div>
+        <canvas id="pdfCanvas" style="display:none;"></canvas>
+      </div>
+      <div id="pdfViewerFooter">
+        <div class="pdf-ctrl-group">
+          <button id="pdfPrevBtn" class="pdf-ctrl-btn" aria-label="Previous page">◀</button>
+          <div class="pdf-page-jump">
+            <input type="number" id="pdfPageInput" min="1" value="1" aria-label="Page number">
+            <span id="pdfViewerPage">/ 1</span>
+          </div>
+          <button id="pdfNextBtn" class="pdf-ctrl-btn" aria-label="Next page">▶</button>
+        </div>
+        <div class="pdf-ctrl-group">
+          <button id="pdfZoomOutBtn" class="pdf-ctrl-btn" aria-label="Zoom out">−</button>
+          <button id="pdfZoomFitBtn" class="pdf-zoom-lbl" title="Reset to Fit Width">100%</button>
+          <button id="pdfZoomInBtn" class="pdf-ctrl-btn" aria-label="Zoom in">+</button>
+          <button id="pdfModeBtn" class="pdf-mode-btn" title="Toggle Single / All Pages">All</button>
+        </div>
       </div>
     </div>
 
@@ -169,47 +309,62 @@
       <h2 class="section-title">Workout</h2>
 
       <div class="subnav">
-        <button class="subnav-btn active" data-sub="nutrition">Nutrition</button>
-        <button class="subnav-btn" data-sub="sessions">Sessions</button>
-        <button class="subnav-btn" data-sub="calendar">Calendar</button>
-        <button class="subnav-btn" data-sub="progress">Progress</button>
+        <button class="subnav-btn active" data-sub="sessions">Sessions</button>
+        <button class="subnav-btn" data-sub="cardio">Cardio</button>
         <button class="subnav-btn" data-sub="history">History</button>
+        <button class="subnav-btn" data-sub="nutrition">Nutrition</button>
+        <button class="subnav-btn" data-sub="progress">Progress</button>
+        <button class="subnav-btn" data-sub="calendar">Calendar</button>
       </div>
 
-      <!-- SESSIONS -->
-      <div id="sub-sessions" class="subpanel">
-        <select id="sessionSelect" class="select-input"></select>
-        <div id="sessionMeta" class="session-meta-box"></div>
-        <div id="exerciseTableWrap"></div>
-        <div class="inline-add-form">
-          <input id="newExName" placeholder="Exercise name">
-          <input id="newExSets" type="number" placeholder="Sets" min="0" style="max-width:70px;">
-          <input id="newExReps" placeholder="Reps" style="max-width:80px;">
-          <button id="addExToSession">Add</button>
-        </div>
+      <!-- SESSIONS (v2.2 Fixed Plan + Animated SVG Overhaul) -->
+      <div id="sub-sessions" class="subpanel active">
+        <div id="wkSplitStrip" class="wk-split-strip"></div>
+        <div id="wkTemplatePills" class="wk-template-pills"></div>
+        <div id="wkSessionHud" class="wk-hud-card"></div>
+        <div id="exerciseTableWrap" class="wk-cards-list"></div>
         <div class="session-actions">
-          <button id="logSessionBtn" class="primary-btn">Log Workout</button>
-          <button id="clearSessionBtn" class="ghost-btn">Clear Ticks</button>
+          <button id="logSessionBtn" class="primary-btn">Complete & Log Workout</button>
+          <button id="clearSessionBtn" class="ghost-btn">Reset Sets</button>
         </div>
+      </div>
+
+      <!-- CARDIO & FAT LOSS HUB (v2.9.2 Sleek Minimalist Restyle) -->
+      <div id="sub-cardio" class="subpanel">
+        <div id="cardioHudWrap"></div>
+        <div id="cardioCustomDrawer" class="cardio-custom-drawer" style="display:none;">
+          <form id="cardioForm" class="ex-form-row" style="margin-bottom:0;">
+            <select id="cardioActivity" class="select-input" style="margin-bottom:0;"></select>
+            <input type="number" id="cardioMinutes" placeholder="Min" min="1" style="max-width:78px;">
+            <button type="submit">Log</button>
+          </form>
+        </div>
+        <div class="cardio-recent-wrap">
+          <div class="cardio-sec-head">
+            <span>Recent Cardio</span>
+            <button type="button" id="toggleCustomCardioBtn" class="cardio-mini-link">+ Custom</button>
+          </div>
+          <div id="cardioLogList"></div>
+        </div>
+        <div id="fatLossHacksWrap"></div>
       </div>
 
       <!-- HISTORY -->
       <div id="sub-history" class="subpanel">
+        <div id="wkWeeklyReportWrap"></div>
         <div id="workoutHistoryList"></div>
         <button id="clearHistoryBtn" class="ghost-btn full-width">Clear History</button>
 
-        <h2 class="section-title">Cardio</h2>
-        <form id="cardioForm" class="ex-form-row" style="margin-bottom:14px;">
-          <select id="cardioActivity" class="select-input" style="margin-bottom:0;"></select>
-          <input type="number" id="cardioMinutes" placeholder="Minutes" min="1" style="max-width:90px;">
-          <button type="submit">Log</button>
-        </form>
-        <div id="cardioLogList"></div>
+
       </div>
 
       <!-- NUTRITION -->
-      <div id="sub-nutrition" class="subpanel active">
+      <div id="sub-nutrition" class="subpanel">
+        <div id="foodScannerWrap"></div>
         <div id="macroBars"></div>
+        <h3 class="mini-title">Saved Meal Combos (1-Tap)</h3>
+        <div id="mealCombosList" class="combo-list"></div>
+        <h3 class="mini-title">Quick Foods</h3>
         <div class="quick-foods" id="quickFoods"></div>
         <form id="mealForm" class="stack-form">
           <input id="mealName" placeholder="Meal / food name" required>
@@ -221,12 +376,19 @@
             <input id="mealCarbs" type="number" placeholder="Carbs g" min="0">
             <input id="mealFat" type="number" placeholder="Fat g" min="0">
           </div>
-          <button type="submit">Add Meal</button>
+          <div class="session-actions">
+            <button type="submit" class="primary-btn">Add Meal</button>
+            <button type="button" id="saveComboBtn" class="ghost-btn">Save as Combo</button>
+          </div>
         </form>
         <div id="mealList"></div>
 
         <h2 class="section-title">Weekly Calorie Intake</h2>
-        <canvas id="calorieChart" width="440" height="170"></canvas>
+        <div class="chart-card">
+          <div class="chart-wrap" style="height:190px;">
+            <canvas id="calorieChart"></canvas>
+          </div>
+        </div>
 
         <details class="targets-details" style="margin-top:16px;">
           <summary>Edit daily targets</summary>
@@ -242,6 +404,8 @@
 
       <!-- PROGRESS -->
       <div id="sub-progress" class="subpanel">
+        <div id="wkAnatomyHeatmapWrap"></div>
+        <div id="wkMonthlyDiagramsWrap"></div>
         <div id="goalRingBox" class="goal-ring-box"></div>
         <form id="progressForm" class="stack-form">
           <div class="ex-form-row">
@@ -262,15 +426,29 @@
             <button type="submit">Save</button>
           </form>
         </details>
-        <canvas id="weightChart" width="440" height="180"></canvas>
+        <div class="chart-card" style="margin-top:14px;">
+          <div id="weightChartEmpty" class="empty" style="display:none;">Log at least 2 weight check-ins to see your trend curve.</div>
+          <div class="chart-wrap" id="weightChartWrap" style="height:190px;">
+            <canvas id="weightChart"></canvas>
+          </div>
+        </div>
         <div id="progressList"></div>
+      </div>
+
+      <!-- HEALTH -->
+      <div id="sub-health" class="subpanel">
+        <form id="healthForm" class="j-form">
+          <textarea id="healthInput" placeholder="How are you feeling physically today?"></textarea>
+          <button type="submit">Log</button>
+        </form>
+        <div id="healthList"></div>
       </div>
 
       <div id="sub-calendar" class="subpanel">
         <div class="cal-nav-row">
-          <button id="calPrevBtn">‹</button>
+          <button id="calPrevBtn" aria-label="Previous month" data-ico="chevronLeft"></button>
           <span id="calMonthLabel"></span>
-          <button id="calNextBtn">›</button>
+          <button id="calNextBtn" aria-label="Next month" data-ico="chevronRight"></button>
         </div>
         <div class="cal-weekday-row">
           <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span class="cal-weekend">F</span><span class="cal-weekend">S</span>
@@ -285,36 +463,86 @@
 
     </section>
 
-    <!-- THESIS -->
+    <!-- THESIS (Milestone Pipeline + Log) -->
     <section id="tab-thesis" class="tab-panel">
+      <div class="section-header-row">
+        <h2 class="section-title">Thesis Pipeline</h2>
+        <span id="thesisProgressPct" class="thesis-pct-badge">0%</span>
+      </div>
+      <div class="macro-track" style="margin-bottom:12px;">
+        <div id="thesisProgressFill" class="macro-fill" style="width:0%; background:#60a5fa;"></div>
+      </div>
+      <div id="thesisMilestoneList"></div>
+      <form id="thesisMilestoneForm" class="inline-add-form" style="margin:10px 0 18px;">
+        <input id="thesisMilestoneInput" placeholder="Add milestone...">
+        <button type="submit">Add</button>
+      </form>
+
       <h2 class="section-title">Thesis Log</h2>
       <form id="thesisForm" class="j-form">
-        <textarea id="thesisInput" placeholder="Meeting notes, decisions, progress..."></textarea>
+        <textarea id="thesisInput" placeholder="Meeting notes, decisions, lab progress..."></textarea>
         <button type="submit">Log</button>
       </form>
       <div id="thesisList"></div>
     </section>
 
+    <!-- FACTS (Books · 984 Unique Categorized Insights) -->
+    <section id="tab-facts" class="tab-panel">
+      <h2 class="section-title">Facts &amp; Book Insights</h2>
+      <div id="factsContainer" class="facts-vault-wrap"></div>
+    </section>
+
   </main>
 
   <nav id="bottomnav">
-    <button class="nav-btn active" data-tab="dashboard"><span class="ic">◆</span>Today</button>
-    <button class="nav-btn" data-tab="routine"><span class="ic">≡</span>Routine</button>
-    <button class="nav-btn" data-tab="rank"><span class="ic">▲</span>Rank</button>
-    <button class="nav-btn" data-tab="weekly"><span class="ic">◷</span>Weekly</button>
-    <button class="nav-btn" data-tab="grades"><span class="ic">A</span>Grades</button>
-    <button class="nav-btn" data-tab="workout"><span class="ic">●</span>Workout</button>
-    <button class="nav-btn" data-tab="thesis"><span class="ic">✎</span>Thesis</button>
+    <button class="nav-btn active" data-tab="dashboard"><span class="ic" data-ico="dashboard"></span>Today</button>
+    <button class="nav-btn" data-tab="routine"><span class="ic" data-ico="routine"></span>Routine</button>
+    <button class="nav-btn" data-tab="workout"><span class="ic" data-ico="workout"></span>Workout</button>
+    <button class="nav-btn" data-tab="thesis"><span class="ic" data-ico="thesis"></span>Thesis</button>
+    <button class="nav-btn" data-tab="weekly"><span class="ic" data-ico="weekly"></span>Weekly</button>
+    <button class="nav-btn" data-tab="rank"><span class="ic" data-ico="rank"></span>Rank</button>
+    <button class="nav-btn" data-tab="grades"><span class="ic" data-ico="grades"></span>Grades</button>
+    <button class="nav-btn" data-tab="facts"><span class="ic" data-ico="facts"></span>Facts</button>
   </nav>
 
   <div id="toast"></div>
 
-  <button id="stuckBtnGlobal" style="position:fixed; right:14px; bottom:calc(74px + env(safe-area-inset-bottom)); z-index:15; width:44px;height:44px;border-radius:50%;background:#141414;border:1px solid #333;color:#ccc;font-family:'Relidux',sans-serif;">?</button>
-  <button id="tipsBtnGlobal" style="position:fixed; right:14px; bottom:calc(128px + env(safe-area-inset-bottom)); z-index:15; width:44px;height:44px;border-radius:50%;background:#141414;border:1px solid #333;color:#e8b84b;font-family:'Relidux',sans-serif;font-size:18px;">✎</button>
+  <!-- Focus / Pomodoro Timer Modal -->
+  <div id="focusModal" class="sheet-modal">
+    <div class="sheet-card focus-sheet">
+      <div class="focus-header">
+        <div id="focusTaskIcon"></div>
+        <div class="focus-meta">
+          <h3 id="focusTaskTitle">Focus Session</h3>
+          <div id="focusTaskSub" class="hist-sub"></div>
+        </div>
+        <button id="focusCloseBtn" class="ex-remove-btn" aria-label="Close" data-ico="x"></button>
+      </div>
+      <div class="focus-ring-wrap">
+        <svg viewBox="0 0 168 168" width="168" height="168">
+          <circle cx="84" cy="84" r="74" fill="none" stroke="#1c1c22" stroke-width="8"/>
+          <circle id="focusRingProgress" cx="84" cy="84" r="74" fill="none" stroke="#38bdf8" stroke-width="8"
+            stroke-linecap="round" transform="rotate(-90 84 84)" style="transition: stroke-dashoffset .35s linear;"/>
+        </svg>
+        <div id="focusTimeText" class="focus-time-text">25:00</div>
+      </div>
+      <div class="focus-presets">
+        <button class="focus-preset-btn active" data-mins="25">25m</button>
+        <button class="focus-preset-btn" data-mins="50">50m</button>
+        <button class="focus-preset-btn" data-mins="15">15m</button>
+        <button class="focus-preset-btn" data-mins="5">5m</button>
+      </div>
+      <div class="session-actions" style="margin-top:14px;">
+        <button id="focusPlayPauseBtn" class="primary-btn"></button>
+        <button id="focusResetBtn" class="ghost-btn">Reset</button>
+      </div>
+      <button id="focusFinishDoneBtn" class="ghost-btn full-width" style="margin-top:8px; border-color:#10b98155; color:#34d399;">Finish &amp; Mark Done</button>
+    </div>
+  </div>
 
   <div id="stuckModal">
     <div id="stuckSheet">
-      <h3>I'm stuck —</h3>
+      <h3>Reality Check &amp; Anti-Excuse</h3>
       <div class="stuck-cats">
         <button class="stuck-cat-btn" data-cat="starting">Can't start</button>
         <button class="stuck-cat-btn" data-cat="overwhelmed">Overwhelmed</button>
@@ -325,17 +553,22 @@
         <button class="stuck-cat-btn" data-cat="nutrition">Diet slipping</button>
       </div>
       <div id="stuckResults"></div>
-      <button id="stuckClose">Close</button>
+      <div class="stuck-footer-row">
+        <button type="button" id="stuckShuffleBtn" class="primary-btn">🎲 Hit Me Again</button>
+        <button id="stuckClose">Close</button>
+      </div>
     </div>
   </div>
 
   <div id="tipsModal">
     <div id="tipsSheet">
-      <h3>Tips & Tricks</h3>
+      <h3>Tips &amp; Tricks</h3>
       <div class="stuck-cats">
-        <button class="tips-cat-btn active" data-cat="study">Study</button>
+        <button class="tips-cat-btn active" data-cat="sparks">Mind Sparks</button>
+        <button class="tips-cat-btn" data-cat="study">Study Cheats</button>
         <button class="tips-cat-btn" data-cat="workout">Workout</button>
         <button class="tips-cat-btn" data-cat="nutrition">Nutrition</button>
+        <button class="tips-cat-btn" data-cat="fatloss">Fat Loss Hacks</button>
         <button class="tips-cat-btn" data-cat="cutting">Cutting</button>
       </div>
       <div id="tipsResults"></div>
@@ -366,14 +599,42 @@
 
 </div>
 
+
+  <!-- ANIMATED EXERCISE FORM MODAL -->
+  <div id="wkFormModal" class="wk-form-modal" aria-hidden="true">
+    <div class="wk-form-sheet">
+      <div class="wk-form-head">
+        <div>
+          <div id="wkFormTitle" class="wk-form-title">Exercise</div>
+          <div id="wkFormSub" class="wk-form-sub">Muscle · Equipment</div>
+        </div>
+        <button id="wkFormClose" class="wk-form-close" aria-label="Close">✕</button>
+      </div>
+      <div id="wkFormStage" class="wk-form-stage"></div>
+      <div id="wkFormAnatomyBox" class="wk-form-anat-box"></div>
+      <div class="wk-form-cues-title">Form & Biomechanics Cues</div>
+      <ul id="wkFormCues" class="wk-form-cues"></ul>
+    </div>
+  </div>
+
+  <script src="vendor/chart.umd.min.js"></script>
+<script src="vendor/confetti.browser.min.js"></script>
 <script src="js/idb.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/audio.js"></script>
 <script src="js/data.js"></script>
 <script src="js/capacitor/capacitor.js"></script>
 <script src="js/capacitor/local-notifications.js"></script>
 <script src="js/capacitor/haptics.js"></script>
 <script src="js/pdfjs/pdf.min.js"></script>
 <script src="js/app.js"></script>
-<script src="js/ui.js"></script>
+<script src="js/workout-svgs.js"></script>
+  <script src="js/muscle-anatomy.js"></script>
+  <script src="js/workout-analytics.js"></script>
+  <script src="js/food-scanner.js"></script>
+  <script src="js/mind-sparks.js"></script>
+  <script src="js/ui.js"></script>
+<script src="js/features.js"></script>
 <script src="js/native-bridge.js"></script>
 </body>
 </html>

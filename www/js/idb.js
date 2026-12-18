@@ -1,18 +1,30 @@
-// Minimal IndexedDB wrapper, usable from both the page and the service worker.
-// Single object store "kv" holding key/value pairs (mirrors old localStorage keys).
+// Minimal IndexedDB wrapper with cached connection, usable from both page and SW.
+// Single object store "kv" holding key/value pairs.
 
 const DB_NAME = 'guardian-db';
 const STORE = 'kv';
+let _dbPromise = null;
 
 function idbOpen() {
-  return new Promise((resolve, reject) => {
+  if (_dbPromise) return _dbPromise;
+  _dbPromise = new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, 1);
     req.onupgradeneeded = () => {
-      req.result.createObjectStore(STORE);
+      if (!req.result.objectStoreNames.contains(STORE)) {
+        req.result.createObjectStore(STORE);
+      }
     };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const db = req.result;
+      db.onclose = () => { _dbPromise = null; };
+      resolve(db);
+    };
+    req.onerror = () => {
+      _dbPromise = null;
+      reject(req.error);
+    };
   });
+  return _dbPromise;
 }
 
 async function idbGet(key) {
@@ -30,6 +42,16 @@ async function idbSet(key, value) {
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE, 'readwrite');
     tx.objectStore(STORE).put(value, key);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function idbDelete(key) {
+  const db = await idbOpen();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    tx.objectStore(STORE).delete(key);
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
   });
